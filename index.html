@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>체스 릴레이 × 루미큐브 브롤</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background: #0b0c12;
+      color: #f4f4f5;
+      touch-action: none;
+      overflow-x: hidden;
+    }
+    @keyframes badgeSlide {
+      0% { transform: translate(-50%, -20px); opacity: 0; }
+      15% { transform: translate(-50%, 0); opacity: 1; }
+      85% { transform: translate(-50%, 0); opacity: 1; }
+      100% { transform: translate(-50%, -15px); opacity: 0; }
+    }
+    .badge-toast {
+      animation: badgeSlide 2.6s ease forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-2 sm:p-4 select-none">
+
+  <!-- Top HUD -->
+  <header class="w-full max-w-2xl flex flex-wrap items-center justify-between gap-2 bg-zinc-900/90 border border-zinc-800 rounded-2xl px-3 py-2 shadow-lg">
+    <div class="flex items-center gap-2">
+      <span id="hud-my-icon" class="text-2xl">♟</span>
+      <div>
+        <h1 class="text-xs sm:text-sm font-extrabold text-amber-300 leading-tight">체스 루미큐브 브롤 · <span id="hud-my-name">폰</span></h1>
+        <p id="hud-wave" class="text-[11px] text-zinc-400">상대 남은 기물 16/16 · 0점</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2 text-xs font-bold">
+      <div id="hud-roster" class="px-2 py-1 rounded-lg bg-zinc-800 border border-zinc-700 text-sky-300 tracking-tight" title="남은 아군 기물">♟♞♝♜♛♚</div>
+      <div id="hud-combo" class="px-2 py-1 rounded-lg bg-zinc-800 border border-zinc-700 text-emerald-300">콤보 x1</div>
+      <button id="btn-sound" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-xs cursor-pointer transition">
+        🔇 소리
+      </button>
+    </div>
+  </header>
+
+  <!-- Held Rummikub Hand Tray -->
+  <section class="w-full max-w-2xl my-1.5 flex items-center justify-between gap-2 bg-zinc-900/80 border border-zinc-800 rounded-xl px-3 py-2">
+    <div class="flex items-center gap-2">
+      <span class="text-[11px] sm:text-xs font-bold text-zinc-400 shrink-0">내 타일 (6칸)</span>
+      <div id="hand-slots" class="flex items-center gap-1">
+        <div class="w-8 h-9 rounded-lg border border-dashed border-zinc-700 bg-zinc-950/60 flex items-center justify-center text-xs text-zinc-600">-</div>
+        <div class="w-8 h-9 rounded-lg border border-dashed border-zinc-700 bg-zinc-950/60 flex items-center justify-center text-xs text-zinc-600">-</div>
+        <div class="w-8 h-9 rounded-lg border border-dashed border-zinc-700 bg-zinc-950/60 flex items-center justify-center text-xs text-zinc-600">-</div>
+        <div class="w-8 h-9 rounded-lg border border-dashed border-zinc-700 bg-zinc-950/60 flex items-center justify-center text-xs text-zinc-600">-</div>
+        <div class="w-8 h-9 rounded-lg border border-dashed border-zinc-700 bg-zinc-950/60 flex items-center justify-center text-xs text-zinc-600">-</div>
+        <div class="w-8 h-9 rounded-lg border border-dashed border-zinc-700 bg-zinc-950/60 flex items-center justify-center text-xs text-zinc-600">-</div>
+      </div>
+    </div>
+    <div class="text-right">
+      <div class="text-[10px] sm:text-xs text-zinc-400">이동은 자유롭게! 공격은 체스 장판으로!</div>
+      <div class="text-[10px] sm:text-xs font-bold text-amber-300">조합 숫자 합이 클수록 체스 장판 사거리 UP!</div>
+    </div>
+  </section>
+
+  <!-- Main Game Canvas -->
+  <main class="relative w-full max-w-2xl flex-1 flex items-center justify-center my-1">
+    <div id="canvas-container" class="relative w-full max-w-[520px] aspect-square rounded-2xl overflow-hidden border-2 border-zinc-800 bg-[#121420] shadow-2xl">
+      <canvas id="game-canvas" class="block w-full h-full"></canvas>
+
+      <!-- Tutorial Banner (Live during tutorial) -->
+      <div id="tutorial-banner" class="hidden absolute top-2.5 left-2.5 right-2.5 z-20 rounded-xl bg-zinc-950/90 border border-amber-400/70 px-3.5 py-2 text-center shadow-xl pointer-events-none">
+        <p id="tutorial-text" class="text-xs sm:text-sm font-bold text-amber-300"></p>
+      </div>
+
+      <!-- Start Overlay (Clean, zero wall of text) -->
+      <div id="overlay-start" class="absolute inset-0 bg-zinc-950/88 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center space-y-5">
+        <div class="text-4xl">♟️♞♝♜♛♚</div>
+        <h2 class="text-2xl font-black text-amber-300">체스 릴레이 × 루미큐브 브롤</h2>
+        <div class="flex flex-col w-full max-w-[240px] gap-2.5">
+          <button id="btn-tutorial" type="button" class="w-full py-3.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-zinc-950 font-black text-sm shadow-lg cursor-pointer transition active:scale-95">
+            튜토리얼 해보기 🎓
+          </button>
+          <button id="btn-start" type="button" class="w-full py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-black text-sm shadow-lg cursor-pointer transition active:scale-95">
+            바로 출격하기 ▶
+          </button>
+        </div>
+      </div>
+
+      <!-- Game Over / Victory Overlay -->
+      <div id="overlay-gameover" class="hidden absolute inset-0 bg-zinc-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center space-y-4">
+        <div id="end-emoji" class="text-4xl">💥</div>
+        <h2 id="end-title" class="text-2xl font-black text-rose-400">체크메이트!</h2>
+        <p id="final-stats" class="text-sm text-zinc-200 leading-relaxed"></p>
+        <div id="earned-badges" class="flex flex-wrap justify-center gap-1.5"></div>
+        <button id="btn-restart" type="button" class="px-8 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-black text-sm sm:text-base shadow-lg cursor-pointer transition active:scale-95">
+          다시 도전하기 🔄
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Controls (Virtual Joystick + Chess Attack + Discard) -->
+  <footer class="w-full max-w-2xl flex items-center justify-between gap-3 pt-1 pb-2 px-1">
+    <div class="flex items-center gap-3">
+      <div id="joystick-zone" class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-zinc-900/90 border-2 border-zinc-700 flex items-center justify-center touch-none shadow-inner cursor-pointer" aria-label="이동 조이스틱">
+        <div class="w-10 h-10 rounded-full border border-dashed border-zinc-700/70 pointer-events-none"></div>
+        <div id="joystick-knob" class="absolute w-9 h-9 rounded-full bg-sky-400/90 border-2 border-white shadow-lg pointer-events-none transition-transform duration-75"></div>
+      </div>
+      <div class="text-[11px] text-zinc-400 leading-snug">
+        <div>조이스틱 드래그로 이동</div>
+        <div>하늘색 점선 = 공격 범위</div>
+      </div>
+    </div>
+
+    <div class="flex flex-col items-end gap-2">
+      <button id="btn-discard" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold text-zinc-200 active:scale-95 cursor-pointer">
+        🗑️ 타일 버리기
+      </button>
+      <button id="btn-attack" type="button" class="px-5 py-3.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 text-sm font-black shadow-lg active:scale-95 cursor-pointer transition">
+        ⚔️ 체스 공격
+      </button>
+    </div>
+  </footer>
+
+  <!-- Badge Notification Anchor -->
+  <div id="badge-anchor" class="fixed top-14 left-1/2 z-50 pointer-events-none"></div>
+
+  <script>
+    (() => {
+      // ---------- Audio (Web Audio API) ----------
+      let audioCtx = null;
+      let soundOn = false;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function sfx(freq, dur = 0.08, type = 'triangle', vol = 0.08, slideTo = null) {
+        if (!soundOn) return;
+        ensureAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      }
+
+      function playMeldChord() {
+        sfx(523.25, 0.14, 'square', 0.07);
+        setTimeout(() => sfx(659.25, 0.14, 'square', 0.07), 50);
+        setTimeout(() => sfx(783.99, 0.22, 'square', 0.08), 100);
+        setTimeout(() => sfx(1046.5, 0.28, 'triangle', 0.09), 150);
+      }
+
+      document.getElementById('btn-sound').addEventListener('click', () => {
+        soundOn = !soundOn;
+        const btn = document.getElementById('btn-sound');
+        if (soundOn) {
+          ensureAudio();
+          btn.textContent = '🔊 소리 켬';
+          sfx(600, 0.08, 'triangle', 0.06);
+        } else {
+          btn.textContent = '🔇 소리';
+        }
+      });
+
+      // ---------- Constants & Roster ----------
+      const GRID = 8;
+      const COLORS = [
+        { id: 'red', hex: '#fb7185', bg: '#4c0519' },
+        { id: 'blue', hex: '#38bdf8', bg: '#082f49' },
+        { id: 'amber', hex: '#fbbf24', bg: '#451a03' }
+      ];
+
+      const MY_ROSTER = [
+        { type: 'pawn', icon: '♟', name: '폰' },
+        { type: 'knight', icon: '♞', name: '나이트' },
+        { type: 'bishop', icon: '♝', name: '비숍' },
+        { type: 'rook', icon: '♜', name: '룩' },
+        { type: 'queen', icon: '♛', name: '퀸' },
+        { type: 'king', icon: '♚', name: '킹' }
+      ];
+
+      function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function buildEnemyPool() {
+        // Tiered difficulty curve: Pawns early -> Knights/Bishops mid -> Rooks/Queen late -> King last
+        const early = ['pawn', 'pawn', 'pawn', 'pawn', 'pawn', 'pawn'];
+        const mid = shuffle(['pawn', 'pawn', 'knight', 'knight', 'bishop', 'bishop']);
+        const late = shuffle(['rook', 'rook', 'queen']);
+        return [...early, ...mid, ...late, 'king'];
+      }
+
+      const canvas = document.getElementById('game-canvas');
+      const ctx = canvas.getContext('2d');
+      let rafId = null;
+      let lastTime = 0;
+
+      const game = {
+        running: false,
+        over: false,
+        tutorialStep: 0,
+        score: 0,
+        meldsCount: 0,
+        ammoQueue: [],
+        combo: 1,
+        comboTimer: 0,
+        shake: 0,
+        flash: 0,
+        badges: new Set(),
+        rosterIdx: 0,
+        player: {
+          x: 4.0, y: 5.5,
+          radius: 0.30,
+          facingX: 0, facingY: -1,
+          atkCd: 0,
+          invuln: 0
+        },
+        enemyPool: [],
+        enemiesKilled: 0,
+        totalEnemies: 16,
+        hand: [],
+        tiles: [],
+        enemies: [],
+        hazards: [],
+        playerBlasts: [],
+        particles: [],
+        floatTexts: [],
+        spawnTimer: 0.9,
+        tileTimer: 0.4
+      };
+
+      function showBadge(title, emoji) {
+        if (game.badges.has(title)) return;
+        game.badges.add(title);
+        const anchor = document.getElementById('badge-anchor');
+        const el = document.createElement('div');
+        el.className = 'badge-toast px-4 py-2 rounded-full bg-zinc-900 border border-amber-400 text-xs sm:text-sm font-black text-amber-300 shadow-2xl whitespace-nowrap mb-1';
+        el.textContent = `${emoji} 배지 해금: ${title}!`;
+        anchor.appendChild(el);
+        setTimeout(() => el.remove(), 2700);
+        sfx(880, 0.15, 'triangle', 0.08);
+      }
+
+      // ---------- Player Chess Attack Pattern ----------
+      function getPlayerAttackCells(range = 2) {
+        const piece = MY_ROSTER[game.rosterIdx];
+        if (!piece) return [];
+        const gx = Math.floor(game.player.x);
+        const gy = Math.floor(game.player.y);
+        const cells = [];
+        const seen = new Set();
+        const inBounds = (x, y) => x >= 0 && x < GRID && y >= 0 && y < GRID;
+        const addCell = (x, y) => {
+          if (!inBounds(x, y)) return;
+          const k = `${x},${y}`;
+          if (!seen.has(k)) { seen.add(k); cells.push({ gx: x, gy: y }); }
+        };
+
+        const reach = Math.max(1, Math.min(7, range));
+        if (piece.type === 'pawn') {
+          const fx = Math.round(game.player.facingX);
+          const fy = Math.round(game.player.facingY);
+          const dx = (fx === 0 && fy === 0) ? 0 : fx;
+          const dy = (fx === 0 && fy === 0) ? -1 : fy;
+          const stepReach = Math.max(1, Math.ceil(reach / 2));
+          const baseDirs = dx !== 0 && dy !== 0
+            ? [[dx, dy], [dx, 0], [0, dy]]
+            : dx !== 0
+              ? [[dx, 0], [dx, -1], [dx, 1]]
+              : [[0, dy], [-1, dy], [1, dy]];
+          baseDirs.forEach(([bx, by]) => {
+            for (let s = 1; s <= stepReach; s++) addCell(gx + bx * s, gy + by * s);
+          });
+        } else if (piece.type === 'knight') {
+          const jumps = [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+          jumps.forEach(([ox, oy]) => {
+            addCell(gx + ox, gy + oy);
+            if (reach >= 5) {
+              addCell(gx + ox + Math.sign(ox), gy + oy);
+              addCell(gx + ox, gy + oy + Math.sign(oy));
+            }
+          });
+        } else if (piece.type === 'king') {
+          const rad = reach >= 5 ? 2 : 1;
+          for (let ox = -rad; ox <= rad; ox++) {
+            for (let oy = -rad; oy <= rad; oy++) {
+              if (ox !== 0 || oy !== 0) addCell(gx + ox, gy + oy);
+            }
+          }
+        } else {
+          const dirs = [];
+          if (piece.type === 'rook' || piece.type === 'queen') dirs.push([1,0],[-1,0],[0,1],[0,-1]);
+          if (piece.type === 'bishop' || piece.type === 'queen') dirs.push([1,1],[1,-1],[-1,1],[-1,-1]);
+          dirs.forEach(([dx, dy]) => {
+            for (let s = 1; s <= reach; s++) addCell(gx + dx * s, gy + dy * s);
+          });
+        }
+        return cells;
+      }
+
+      function triggerChessAttack() {
+        if (!game.running || game.over) return;
+        const p = game.player;
+        if (game.ammoQueue.length === 0) {
+          addFloatText(p.x, p.y - 0.3, '루미큐브 세트 필요!', '#fb7185');
+          sfx(180, 0.08, 'sawtooth', 0.05);
+          return;
+        }
+        if (p.atkCd > 0) return;
+
+        const range = game.ammoQueue.shift();
+        const cells = getPlayerAttackCells(range);
+        p.atkCd = 0.35;
+        game.playerBlasts.push({ cells, life: 0.24, maxLife: 0.24 });
+        sfx(420, 0.11, 'square', 0.06, 760);
+
+        // Hit enemies standing in those cells!
+        let hitAny = false;
+        for (let i = game.enemies.length - 1; i >= 0; i--) {
+          const en = game.enemies[i];
+          const egx = Math.floor(en.x);
+          const egy = Math.floor(en.y);
+          if (cells.some(c => c.gx === egx && c.gy === egy)) {
+            game.enemies.splice(i, 1);
+            hitAny = true;
+            if (game.tutorialStep === 0) onEnemyKilled(en, true);
+            else spawnParticles(en.x, en.y, '#fbbf24', 14);
+          }
+        }
+        if (game.tutorialStep === 1) {
+          if (hitAny) {
+            setupTutorialStep(2);
+          } else {
+            if (game.ammoQueue.length === 0) game.ammoQueue.push(4);
+            addFloatText(p.x, p.y - 0.3, '사거리 안에 넣고 공격!', '#fbbf24');
+          }
+        }
+        updateHUD();
+      }
+
+      // ---------- Rummikub Logic ----------
+      function isValidMeld(cards) {
+        if (cards.length !== 3) return false;
+        const [a, b, c] = cards;
+        const sameNum = a.num === b.num && b.num === c.num;
+        const diffColors = a.color !== b.color && b.color !== c.color && a.color !== c.color;
+        if (sameNum && diffColors) return '같은 숫자 세트!';
+
+        const sameColor = a.color === b.color && b.color === c.color;
+        if (sameColor) {
+          const nums = [a.num, b.num, c.num].sort((x, y) => x - y);
+          if (nums[0] + 1 === nums[1] && nums[1] + 1 === nums[2]) return '연속 숫자 런!';
+        }
+        return false;
+      }
+
+      function findMeldInHand(cards) {
+        for (let i = 0; i < cards.length; i++) {
+          for (let j = i + 1; j < cards.length; j++) {
+            for (let k = j + 1; k < cards.length; k++) {
+              const meldName = isValidMeld([cards[i], cards[j], cards[k]]);
+              if (meldName) {
+                return { name: meldName, indices: [i, j, k] };
+              }
+            }
+          }
+        }
+        return null;
+      }
+
+      function renderHand() {
+        const container = document.getElementById('hand-slots');
+        container.innerHTML = '';
+        for (let i = 0; i < 6; i++) {
+          const card = game.hand[i];
+          const div = document.createElement('button');
+          div.type = 'button';
+          if (card) {
+            const col = COLORS.find(c => c.id === card.color);
+            div.className = 'w-8 h-9 rounded-lg border-2 font-black text-xs sm:text-sm flex items-center justify-center shadow cursor-pointer transition hover:scale-105';
+            div.style.borderColor = col.hex;
+            div.style.backgroundColor = col.bg;
+            div.style.color = col.hex;
+            div.textContent = card.num;
+            div.title = '탭해서 버리기';
+            div.addEventListener('click', () => {
+              if (!game.running || game.over) return;
+              game.hand.splice(i, 1);
+              sfx(260, 0.06, 'sine', 0.05);
+              renderHand();
+            });
+          } else {
+            div.className = 'w-8 h-9 rounded-lg border border-dashed border-zinc-700 bg-zinc-950/60 flex items-center justify-center text-xs text-zinc-600';
+            div.textContent = '-';
+          }
+          container.appendChild(div);
+        }
+      }
+
+      function discardFrontTile() {
+        if (!game.running || game.over || game.hand.length === 0) return;
+        game.hand.shift();
+        sfx(260, 0.06, 'sine', 0.05);
+        renderHand();
+      }
+
+      function onEnemyKilled(en, byChess) {
+        game.enemiesKilled += 1;
+        const pts = (byChess ? 80 : 50) * game.combo;
+        game.score += pts;
+        spawnParticles(en.x, en.y, '#fbbf24', 12);
+        addFloatText(en.x, en.y - 0.3, byChess ? `체스 타격 +${pts}` : `+${pts}`, '#fcd34d');
+
+        updateHUD();
+        if (game.enemiesKilled >= game.totalEnemies) {
+          showBadge('체스 마스터 (16기물 전멸!)', '🏆');
+          renderEndModal(true);
+        }
+      }
+
+      function triggerMeld(meldName, range) {
+        game.meldsCount += 1;
+        game.ammoQueue.push(range);
+        const gained = 100 * game.combo;
+        game.score += gained;
+        game.combo = Math.min(8, game.combo + 1);
+        game.comboTimer = 9.0;
+        game.shake = 7;
+        game.flash = 0.35;
+        playMeldChord();
+
+        addFloatText(game.player.x, game.player.y - 0.5, `${meldName} 사거리 ${range}칸 장전!`, '#34d399');
+        spawnParticles(game.player.x, game.player.y, '#34d399', 18);
+
+        if (game.meldsCount === 1) showBadge('입문자 (첫 루미큐브 장전)', '🥉');
+        if (game.combo >= 3) showBadge('열정가 (3연속 콤보)', '🔥');
+
+        renderHand();
+        updateHUD();
+        if (game.tutorialStep === 2) {
+          setTimeout(() => { if (game.tutorialStep === 2) setupTutorialStep(3); }, 650);
+        }
+      }
+
+      // ---------- Spawners ----------
+      function spawnTile() {
+        if (game.tiles.length >= 6) return;
+        const x = 0.5 + Math.floor(Math.random() * GRID);
+        const y = 0.5 + Math.floor(Math.random() * GRID);
+        if (Math.hypot(x - game.player.x, y - game.player.y) < 1.0) return;
+
+        const col = COLORS[Math.floor(Math.random() * COLORS.length)];
+        const num = 1 + Math.floor(Math.random() * 4);
+        game.tiles.push({ x, y, color: col.id, num, bob: Math.random() * Math.PI * 2, life: 18 });
+      }
+
+      function spawnEnemyFromPool() {
+        if (game.enemyPool.length === 0) return;
+        if (game.enemies.length >= 5) return;
+
+        const type = game.enemyPool.shift();
+        const edge = Math.floor(Math.random() * 4);
+        let gx = 0, gy = 0;
+        if (edge === 0) { gx = Math.floor(Math.random() * GRID); gy = 0; }
+        else if (edge === 1) { gx = GRID - 1; gy = Math.floor(Math.random() * GRID); }
+        else if (edge === 2) { gx = Math.floor(Math.random() * GRID); gy = GRID - 1; }
+        else { gx = 0; gy = Math.floor(Math.random() * GRID); }
+
+        game.enemies.push({
+          type,
+          x: gx + 0.5,
+          y: gy + 0.5,
+          cd: 1.5 + Math.random() * 1.1,
+          speed: type === 'pawn' ? 1.1 : 0.45
+        });
+      }
+
+      function fireChessAttack(en) {
+        const px = Math.floor(game.player.x);
+        const py = Math.floor(game.player.y);
+        const ex = Math.floor(en.x);
+        const ey = Math.floor(en.y);
+
+        if (en.type === 'pawn') {
+          const cells = [];
+          const dx = px - ex;
+          const dy = py - ey;
+          if (Math.abs(dy) >= Math.abs(dx)) {
+            const sy = dy >= 0 ? 1 : -1;
+            if (ex - 1 >= 0 && ey + sy >= 0 && ey + sy < GRID) cells.push({ gx: ex - 1, gy: ey + sy });
+            if (ex + 1 < GRID && ey + sy >= 0 && ey + sy < GRID) cells.push({ gx: ex + 1, gy: ey + sy });
+          } else {
+            const sx = dx >= 0 ? 1 : -1;
+            if (ex + sx >= 0 && ex + sx < GRID && ey - 1 >= 0) cells.push({ gx: ex + sx, gy: ey - 1 });
+            if (ex + sx >= 0 && ex + sx < GRID && ey + 1 < GRID) cells.push({ gx: ex + sx, gy: ey + 1 });
+          }
+          if (cells.length > 0) {
+            game.hazards.push({ cells, timer: 0.9, active: 0.22, color: '#fb7185' });
+          }
+        } else if (en.type === 'rook') {
+          const horizontal = Math.abs(py - ey) <= Math.abs(px - ex);
+          const cells = [];
+          for (let i = 0; i < GRID; i++) cells.push(horizontal ? { gx: i, gy: ey } : { gx: ex, gy: i });
+          game.hazards.push({ cells, timer: 1.05, active: 0.24, color: '#fb7185' });
+        } else if (en.type === 'bishop') {
+          const cells = [];
+          for (let d = -GRID; d <= GRID; d++) {
+            if (ex + d >= 0 && ex + d < GRID && ey + d >= 0 && ey + d < GRID) cells.push({ gx: ex + d, gy: ey + d });
+            if (ex + d >= 0 && ex + d < GRID && ey - d >= 0 && ey - d < GRID) cells.push({ gx: ex + d, gy: ey - d });
+          }
+          game.hazards.push({ cells, timer: 1.15, active: 0.24, color: '#a78bfa' });
+        } else if (en.type === 'knight') {
+          const jumps = [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+          const valid = jumps
+            .map(([dx, dy]) => ({ gx: ex + dx, gy: ey + dy }))
+            .filter(c => c.gx >= 0 && c.gx < GRID && c.gy >= 0 && c.gy < GRID);
+          if (valid.length > 0) {
+            valid.sort((a, b) => Math.hypot(a.gx - px, a.gy - py) - Math.hypot(b.gx - px, b.gy - py));
+            const target = valid[0];
+            game.hazards.push({ cells: [target], timer: 0.9, active: 0.25, color: '#f59e0b', leapEnemy: en, dest: target });
+          }
+        } else if (en.type === 'queen' || en.type === 'king') {
+          const cells = [];
+          const range = en.type === 'king' ? 1 : GRID;
+          for (let dx = -1; dx <= 1; dx++) {
+            for (let dy = -1; dy <= 1; dy++) {
+              if (dx === 0 && dy === 0) continue;
+              for (let s = 1; s <= range; s++) {
+                const nx = ex + dx * s;
+                const ny = ey + dy * s;
+                if (nx >= 0 && nx < GRID && ny >= 0 && ny < GRID) cells.push({ gx: nx, gy: ny });
+              }
+            }
+          }
+          game.hazards.push({ cells, timer: 1.25, active: 0.24, color: '#ec4899' });
+        }
+      }
+
+      function hurtPlayer() {
+        if (game.player.invuln > 0 || game.over) return;
+        if (game.tutorialStep > 0) {
+          game.player.invuln = 1.0;
+          addFloatText(game.player.x, game.player.y - 0.3, '피해 보세요!', '#fbbf24');
+          return;
+        }
+        const deadPiece = MY_ROSTER[game.rosterIdx];
+        game.shake = 12;
+        game.combo = 1;
+        sfx(150, 0.22, 'sawtooth', 0.1, 60);
+        spawnParticles(game.player.x, game.player.y, '#fb7185', 18);
+
+        if (game.rosterIdx >= MY_ROSTER.length - 1) {
+          addFloatText(game.player.x, game.player.y - 0.3, '킹 전사!', '#fb7185');
+          updateHUD();
+          renderEndModal(false);
+          return;
+        }
+
+        game.rosterIdx += 1;
+        const nextPiece = MY_ROSTER[game.rosterIdx];
+        game.player.invuln = 1.6;
+        addFloatText(game.player.x, game.player.y - 0.3, `${deadPiece.name} 전사! → ${nextPiece.name} 출격`, '#38bdf8');
+        updateHUD();
+      }
+
+      function spawnParticles(x, y, color, count = 10) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 1.5 + Math.random() * 4.5;
+          game.particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 0.45 + Math.random() * 0.25,
+            maxLife: 0.7,
+            color,
+            size: 3 + Math.random() * 4
+          });
+        }
+      }
+
+      function addFloatText(x, y, text, color) {
+        game.floatTexts.push({ x, y, text, color, life: 1.1 });
+      }
+
+      function renderEndModal(isWin) {
+        game.running = false;
+        game.over = true;
+        document.getElementById('end-emoji').textContent = isWin ? '🏆' : '💥';
+        const titleEl = document.getElementById('end-title');
+        titleEl.textContent = isWin ? '상대 16기물 전멸! 승리!' : '킹 전사 · 체크메이트!';
+        titleEl.className = isWin ? 'text-2xl font-black text-amber-300' : 'text-2xl font-black text-rose-400';
+
+        document.getElementById('final-stats').innerHTML =
+          `처치한 상대 기물: <strong class="text-sky-300">${game.enemiesKilled}/16</strong> · 최종 점수: <strong class="text-amber-300">${game.score}점</strong><br/>완성한 루미큐브 콤보: ${game.meldsCount}회`;
+
+        const badgeBox = document.getElementById('earned-badges');
+        badgeBox.innerHTML = '';
+        if (game.badges.size === 0) {
+          badgeBox.innerHTML = '<span class="text-xs text-zinc-500">획득한 배지가 아직 없습니다.</span>';
+        } else {
+          game.badges.forEach(b => {
+            const span = document.createElement('span');
+            span.className = 'px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-xs font-bold text-amber-300';
+            span.textContent = b;
+            badgeBox.appendChild(span);
+          });
+        }
+        document.getElementById('overlay-gameover').classList.remove('hidden');
+      }
+
+      function updateHUD() {
+        const cur = MY_ROSTER[game.rosterIdx];
+        document.getElementById('hud-my-icon').textContent = cur.icon;
+        document.getElementById('hud-my-name').textContent = cur.name;
+        const left = game.totalEnemies - game.enemiesKilled;
+        document.getElementById('hud-wave').textContent = `상대 남은 기물 ${left}/16 · ${game.score}점`;
+        document.getElementById('hud-roster').textContent = MY_ROSTER.slice(game.rosterIdx).map(p => p.icon).join('');
+        document.getElementById('hud-combo').textContent = `콤보 x${game.combo}`;
+        const atkBtn = document.getElementById('btn-attack');
+        const nextRange = game.ammoQueue[0];
+        atkBtn.textContent = nextRange
+          ? `⚔️ 체스 공격 (${game.ammoQueue.length}발 · ${nextRange}칸)`
+          : '⚔️ 체스 공격 (0발)';
+        atkBtn.style.opacity = game.ammoQueue.length > 0 && game.player.atkCd <= 0 ? '1' : '0.5';
+      }
+
+      function setupTutorialStep(step) {
+        game.tutorialStep = step;
+        const banner = document.getElementById('tutorial-banner');
+        const txt = document.getElementById('tutorial-text');
+        banner.classList.remove('hidden');
+
+        game.enemies = [];
+        game.hazards = [];
+        game.tiles = [];
+        game.hand = [];
+        renderHand();
+
+        if (step === 1) {
+          game.player.x = 4.0;
+          game.player.y = 5.5;
+          game.player.facingX = 0;
+          game.player.facingY = -1;
+          game.ammoQueue = [4, 4, 4, 4, 4];
+          game.enemies.push({ type: 'pawn', x: 4.5, y: 3.5, cd: 99, speed: 0 });
+          txt.textContent = '1/3 · 조이스틱으로 다가가서 [⚔️ 체스 공격]을 눌러보세요!';
+        } else if (step === 2) {
+          game.ammoQueue = [];
+          game.player.x = 4.0;
+          game.player.y = 5.5;
+          game.tiles.push({ x: 3.5, y: 4.5, color: 'red', num: 1, bob: 0, life: 99 });
+          game.tiles.push({ x: 4.5, y: 4.5, color: 'red', num: 2, bob: 1, life: 99 });
+          game.tiles.push({ x: 5.5, y: 4.5, color: 'red', num: 3, bob: 2, life: 99 });
+          txt.textContent = '2/3 · 같은 색 1·2·3 타일을 밟아 장판을 장전해 보세요!';
+        } else if (step === 3) {
+          game.player.x = 4.5;
+          game.player.y = 4.5;
+          const cells = [];
+          for (let i = 0; i < GRID; i++) cells.push({ gx: i, gy: 4 });
+          game.hazards.push({ cells, timer: 1.5, active: 0.4, color: '#fb7185', tutDodge: true });
+          txt.textContent = '3/3 · 붉은 장판 밖으로 피하면 실전 시작!';
+        }
+        updateHUD();
+      }
+
+      function startTutorial() {
+        game.running = true;
+        game.over = false;
+        game.score = 0;
+        game.meldsCount = 0;
+        game.combo = 1;
+        game.rosterIdx = 0;
+        game.player = { x: 4.0, y: 5.5, radius: 0.30, facingX: 0, facingY: -1, atkCd: 0, invuln: 0 };
+        game.enemyPool = buildEnemyPool();
+        game.enemiesKilled = 0;
+        game.playerBlasts = [];
+        game.particles = [];
+        game.floatTexts = [];
+        document.getElementById('overlay-start').classList.add('hidden');
+        document.getElementById('overlay-gameover').classList.add('hidden');
+        setupTutorialStep(1);
+        sfx(440, 0.1, 'triangle', 0.07);
+      }
+
+      function startGame() {
+        game.tutorialStep = 0;
+        document.getElementById('tutorial-banner').classList.add('hidden');
+        game.running = true;
+        game.over = false;
+        game.score = 0;
+        game.meldsCount = 0;
+        game.ammoQueue = [4]; // Start with 1 shot (range 4)
+        game.combo = 1;
+        game.comboTimer = 0;
+        game.shake = 0;
+        game.flash = 0;
+        game.badges.clear();
+        game.rosterIdx = 0;
+        game.player = { x: 4.0, y: 5.5, radius: 0.30, facingX: 0, facingY: -1, atkCd: 0, invuln: 1.0 };
+        game.enemyPool = buildEnemyPool();
+        game.enemiesKilled = 0;
+        game.hand = [];
+        game.tiles = [];
+        game.enemies = [];
+        game.hazards = [];
+        game.playerBlasts = [];
+        game.particles = [];
+        game.floatTexts = [];
+        game.spawnTimer = 0.8;
+        game.tileTimer = 0.3;
+
+        for (let i = 0; i < 4; i++) spawnTile();
+        spawnEnemyFromPool();
+        spawnEnemyFromPool();
+
+        document.getElementById('overlay-start').classList.add('hidden');
+        document.getElementById('overlay-gameover').classList.add('hidden');
+        renderHand();
+        updateHUD();
+        sfx(440, 0.1, 'triangle', 0.07);
+      }
+
+      // ---------- Update Loop ----------
+      const keys = {};
+      let joyActiveId = null;
+      let joyVec = { x: 0, y: 0 };
+      let pointerActive = false;
+      let pointerTarget = null;
+
+      function update(dt) {
+        if (!game.running || game.over) return;
+
+        const p = game.player;
+        if (p.atkCd > 0) p.atkCd = Math.max(0, p.atkCd - dt);
+        if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
+        if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 35);
+        if (game.flash > 0) game.flash = Math.max(0, game.flash - dt * 2.2);
+
+        if (game.combo > 1) {
+          game.comboTimer -= dt;
+          if (game.comboTimer <= 0) {
+            game.combo = 1;
+            updateHUD();
+          }
+        }
+
+        // Free 60fps Movement (WASD / Arrow / Joystick / Board Drag)
+        let mx = 0, my = 0;
+        if (keys['ArrowUp'] || keys['KeyW']) my -= 1;
+        if (keys['ArrowDown'] || keys['KeyS']) my += 1;
+        if (keys['ArrowLeft'] || keys['KeyA']) mx -= 1;
+        if (keys['ArrowRight'] || keys['KeyD']) mx += 1;
+
+        if (mx === 0 && my === 0 && (Math.abs(joyVec.x) > 0.08 || Math.abs(joyVec.y) > 0.08)) {
+          mx = joyVec.x;
+          my = joyVec.y;
+        } else if (mx === 0 && my === 0 && pointerActive && pointerTarget) {
+          const dx = pointerTarget.x - p.x;
+          const dy = pointerTarget.y - p.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 0.12) {
+            mx = dx / dist;
+            my = dy / dist;
+          }
+        }
+
+        const len = Math.hypot(mx, my);
+        if (len > 0) {
+          const nx = mx / len;
+          const ny = my / len;
+          const spd = 4.3;
+          p.x += nx * spd * dt;
+          p.y += ny * spd * dt;
+          p.facingX = nx;
+          p.facingY = ny;
+        }
+        p.x = Math.max(0.32, Math.min(GRID - 0.32, p.x));
+        p.y = Math.max(0.32, Math.min(GRID - 0.32, p.y));
+
+        // Tile spawns & pickup
+        if (game.tutorialStep === 0) {
+          game.tileTimer -= dt;
+          if (game.tileTimer <= 0) {
+            spawnTile();
+            game.tileTimer = 1.5;
+          }
+        }
+        for (let i = game.tiles.length - 1; i >= 0; i--) {
+          const t = game.tiles[i];
+          t.bob += dt * 4;
+          t.life -= dt;
+          if (t.life <= 0) {
+            game.tiles.splice(i, 1);
+            continue;
+          }
+          if (Math.hypot(t.x - p.x, t.y - p.y) < 0.52) {
+            game.tiles.splice(i, 1);
+            if (game.hand.length >= 6) game.hand.shift();
+            game.hand.push({ color: t.color, num: t.num });
+            sfx(520 + t.num * 60, 0.07, 'triangle', 0.06);
+            spawnParticles(t.x, t.y, COLORS.find(c => c.id === t.color).hex, 6);
+            const found = findMeldInHand(game.hand);
+            if (found) {
+              const sum = found.indices.reduce((acc, idx) => acc + game.hand[idx].num, 0);
+              const range = Math.min(7, Math.max(2, Math.ceil(sum / 1.5)));
+              found.indices.sort((a, b) => b - a).forEach(idx => game.hand.splice(idx, 1));
+              triggerMeld(found.name, range);
+            } else {
+              renderHand();
+            }
+          }
+        }
+
+        // Enemies from 16-piece pool
+        if (game.tutorialStep === 0) {
+          game.spawnTimer -= dt;
+          if (game.spawnTimer <= 0) {
+            spawnEnemyFromPool();
+            game.spawnTimer = 1.9;
+          }
+        }
+        for (let i = game.enemies.length - 1; i >= 0; i--) {
+          const en = game.enemies[i];
+          const dx = p.x - en.x;
+          const dy = p.y - en.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          en.x += (dx / dist) * en.speed * dt;
+          en.y += (dy / dist) * en.speed * dt;
+
+          if (en.type !== 'pawn' && dist < 0.50) hurtPlayer();
+
+          en.cd -= dt;
+          if (en.cd <= 0) {
+            fireChessAttack(en);
+            en.cd = en.type === 'pawn' ? 1.85 : 2.4;
+          }
+        }
+
+        // Enemy Hazards
+        const pgx = Math.floor(p.x);
+        const pgy = Math.floor(p.y);
+        for (let i = game.hazards.length - 1; i >= 0; i--) {
+          const hz = game.hazards[i];
+          if (hz.timer > 0) {
+            hz.timer -= dt;
+            if (hz.timer <= 0) {
+              sfx(240, 0.12, 'square', 0.05, 110);
+              if (hz.leapEnemy && hz.dest && game.enemies.includes(hz.leapEnemy)) {
+                hz.leapEnemy.x = hz.dest.gx + 0.5;
+                hz.leapEnemy.y = hz.dest.gy + 0.5;
+                spawnParticles(hz.leapEnemy.x, hz.leapEnemy.y, '#f59e0b', 10);
+              }
+            }
+          } else {
+            hz.active -= dt;
+            if (hz.cells.some(c => c.gx === pgx && c.gy === pgy)) hurtPlayer();
+            if (hz.active <= 0) {
+              const wasTut = hz.tutDodge;
+              game.hazards.splice(i, 1);
+              if (wasTut && game.tutorialStep === 3) {
+                addFloatText(game.player.x, game.player.y - 0.4, '실전 출격!', '#34d399');
+                startGame();
+              }
+            }
+          }
+        }
+
+        // Player Attack Blasts
+        for (let i = game.playerBlasts.length - 1; i >= 0; i--) {
+          game.playerBlasts[i].life -= dt;
+          if (game.playerBlasts[i].life <= 0) game.playerBlasts.splice(i, 1);
+        }
+
+        // Particles & float texts
+        for (let i = game.particles.length - 1; i >= 0; i--) {
+          const pt = game.particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) game.particles.splice(i, 1);
+        }
+        for (let i = game.floatTexts.length - 1; i >= 0; i--) {
+          const ft = game.floatTexts[i];
+          ft.y -= dt * 0.85;
+          ft.life -= dt;
+          if (ft.life <= 0) game.floatTexts.splice(i, 1);
+        }
+
+        updateHUD();
+      }
+
+      // ---------- Render Loop ----------
+      function draw() {
+        const size = canvas.width;
+        const cell = size / GRID;
+        ctx.save();
+
+        if (game.shake > 0) {
+          ctx.translate((Math.random() - 0.5) * game.shake, (Math.random() - 0.5) * game.shake);
+        }
+
+        // Draw 8x8 Chessboard
+        for (let r = 0; r < GRID; r++) {
+          for (let c = 0; c < GRID; c++) {
+            const dark = (r + c) % 2 === 1;
+            ctx.fillStyle = dark ? '#161926' : '#1e2233';
+            ctx.fillRect(c * cell, r * cell, cell, cell);
+          }
+        }
+
+        // Subtle preview of player's current chess attack range
+        if (game.running && !game.over) {
+          const atkCells = getPlayerAttackCells(game.ammoQueue[0] || 2);
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 4]);
+          atkCells.forEach(c => {
+            ctx.strokeRect(c.gx * cell + 4, c.gy * cell + 4, cell - 8, cell - 8);
+          });
+          ctx.setLineDash([]);
+        }
+
+        // Draw Player Chess Blast Effects
+        game.playerBlasts.forEach(b => {
+          const alpha = Math.max(0, b.life / b.maxLife);
+          b.cells.forEach(c => {
+            ctx.fillStyle = `rgba(56, 189, 248, ${alpha * 0.65})`;
+            ctx.fillRect(c.gx * cell + 2, c.gy * cell + 2, cell - 4, cell - 4);
+          });
+        });
+
+        // Draw Enemy Hazards
+        game.hazards.forEach(hz => {
+          const isWarning = hz.timer > 0;
+          const pulse = isWarning ? (0.18 + Math.sin(performance.now() * 0.02) * 0.1) : 0.72;
+          hz.cells.forEach(c => {
+            ctx.fillStyle = isWarning ? `rgba(251, 113, 133, ${pulse})` : hz.color;
+            ctx.fillRect(c.gx * cell + 2, c.gy * cell + 2, cell - 4, cell - 4);
+            if (isWarning) {
+              ctx.strokeStyle = hz.color;
+              ctx.lineWidth = 2;
+              ctx.strokeRect(c.gx * cell + 3, c.gy * cell + 3, cell - 6, cell - 6);
+            }
+          });
+        });
+
+        // Draw Rummikub Tiles
+        game.tiles.forEach(t => {
+          const col = COLORS.find(c => c.id === t.color);
+          const cx = t.x * cell;
+          const cy = t.y * cell + Math.sin(t.bob) * 2.5;
+          const tw = cell * 0.54;
+          const th = cell * 0.66;
+
+          ctx.fillStyle = col.bg;
+          ctx.strokeStyle = col.hex;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(cx - tw / 2, cy - th / 2, tw, th, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = col.hex;
+          ctx.font = `900 ${Math.round(cell * 0.36)}px Inter, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(t.num, cx, cy + 1);
+        });
+
+        // Draw Enemies
+        const icons = { pawn: '♟', rook: '♜', bishop: '♝', knight: '♞', queen: '♛', king: '♚' };
+        game.enemies.forEach(en => {
+          const cx = en.x * cell;
+          const cy = en.y * cell;
+          ctx.fillStyle = en.type === 'king' || en.type === 'queen' ? '#9f1239' : '#3f3f46';
+          ctx.beginPath();
+          ctx.arc(cx, cy, cell * 0.34, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#fda4af';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `${Math.round(cell * 0.44)}px serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(icons[en.type], cx, cy + 2);
+        });
+
+        // Draw Player Piece
+        const p = game.player;
+        const px = p.x * cell;
+        const py = p.y * cell;
+        const curPiece = MY_ROSTER[game.rosterIdx];
+        if (p.invuln <= 0 || Math.floor(performance.now() / 70) % 2 === 0) {
+          ctx.fillStyle = '#0284c7';
+          ctx.beginPath();
+          ctx.arc(px, py, cell * p.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `${Math.round(cell * 0.42)}px serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(curPiece.icon, px, py + 2);
+        }
+
+        // Particles
+        game.particles.forEach(pt => {
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(pt.x * cell - pt.size / 2, pt.y * cell - pt.size / 2, pt.size, pt.size);
+        });
+        ctx.globalAlpha = 1;
+
+        // Float Texts
+        game.floatTexts.forEach(ft => {
+          ctx.globalAlpha = Math.max(0, ft.life);
+          ctx.fillStyle = ft.color;
+          ctx.font = `900 ${Math.round(cell * 0.3)}px Noto Sans KR, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText(ft.text, ft.x * cell, ft.y * cell);
+        });
+        ctx.globalAlpha = 1;
+
+        if (game.flash > 0) {
+          ctx.fillStyle = `rgba(253, 224, 71, ${game.flash * 0.4})`;
+          ctx.fillRect(0, 0, size, size);
+        }
+
+        ctx.restore();
+      }
+
+      function loop(ts) {
+        const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+        lastTime = ts;
+        update(dt);
+        draw();
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function resizeCanvas() {
+        const box = document.getElementById('canvas-container');
+        const w = Math.floor(box.clientWidth);
+        canvas.width = w;
+        canvas.height = w;
+        draw();
+      }
+
+      // ---------- Input Bindings ----------
+      window.addEventListener('keydown', e => {
+        keys[e.code] = true;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          triggerChessAttack();
+        } else if (e.code === 'KeyQ' || e.code === 'KeyE') {
+          discardFrontTile();
+        }
+      });
+      window.addEventListener('keyup', e => {
+        keys[e.code] = false;
+      });
+
+      function updatePointer(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        pointerTarget = {
+          x: ((clientX - rect.left) / rect.width) * GRID,
+          y: ((clientY - rect.top) / rect.height) * GRID
+        };
+      }
+      canvas.addEventListener('pointerdown', e => {
+        if (!game.running || game.over) return;
+        pointerActive = true;
+        updatePointer(e.clientX, e.clientY);
+      });
+      window.addEventListener('pointermove', e => {
+        if (pointerActive) updatePointer(e.clientX, e.clientY);
+      });
+      window.addEventListener('pointerup', () => {
+        pointerActive = false;
+        pointerTarget = null;
+      });
+
+      // Virtual Joystick
+      const joyZone = document.getElementById('joystick-zone');
+      const joyKnob = document.getElementById('joystick-knob');
+      const maxJoyR = 24;
+
+      function updateJoystick(clientX, clientY) {
+        const rect = joyZone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxJoyR) {
+          dx = (dx / dist) * maxJoyR;
+          dy = (dy / dist) * maxJoyR;
+        }
+        joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        joyVec.x = dx / maxJoyR;
+        joyVec.y = dy / maxJoyR;
+      }
+
+      function resetJoystick() {
+        joyActiveId = null;
+        joyVec.x = 0;
+        joyVec.y = 0;
+        joyKnob.style.transform = 'translate(0px, 0px)';
+      }
+
+      joyZone.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        joyActiveId = e.pointerId;
+        joyZone.setPointerCapture(e.pointerId);
+        updateJoystick(e.clientX, e.clientY);
+      });
+      joyZone.addEventListener('pointermove', e => {
+        if (e.pointerId === joyActiveId) updateJoystick(e.clientX, e.clientY);
+      });
+      joyZone.addEventListener('pointerup', e => {
+        if (e.pointerId === joyActiveId) resetJoystick();
+      });
+      joyZone.addEventListener('pointercancel', e => {
+        if (e.pointerId === joyActiveId) resetJoystick();
+      });
+
+      document.getElementById('btn-tutorial').addEventListener('click', startTutorial);
+      document.getElementById('btn-start').addEventListener('click', startGame);
+      document.getElementById('btn-restart').addEventListener('click', startGame);
+      document.getElementById('btn-attack').addEventListener('click', triggerChessAttack);
+      document.getElementById('btn-discard').addEventListener('click', discardFrontTile);
+
+      window.onload = () => {
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        if (rafId) cancelAnimationFrame(rafId);
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
