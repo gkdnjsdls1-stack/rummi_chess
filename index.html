@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>체스 릴레이 × 루미큐브 브롤</title>
+  <title>루미체스</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -34,7 +34,7 @@
     <div class="flex items-center gap-2">
       <span id="hud-my-icon" class="text-2xl">♟</span>
       <div>
-        <h1 class="text-xs sm:text-sm font-extrabold text-amber-300 leading-tight">체스 루미큐브 브롤 · <span id="hud-my-name">폰</span></h1>
+        <h1 class="text-xs sm:text-sm font-extrabold text-amber-300 leading-tight">루미체스 · <span id="hud-my-name">폰</span></h1>
         <p id="hud-wave" class="text-[11px] text-zinc-400">상대 남은 기물 16/16 · 0점</p>
       </div>
     </div>
@@ -80,7 +80,7 @@
       <!-- Start Overlay -->
       <div id="overlay-start" class="absolute inset-0 bg-zinc-950/88 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center space-y-5">
         <div class="text-4xl">♟️♞♝♜♛♚</div>
-        <h2 class="text-2xl font-black text-amber-300">체스 릴레이 × 루미큐브 브롤</h2>
+        <h2 class="text-2xl font-black text-amber-300">루미체스</h2>
         <div class="flex flex-col w-full max-w-[240px] gap-2.5">
           <button id="btn-tutorial" type="button" class="w-full py-3.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-zinc-950 font-black text-sm shadow-lg cursor-pointer transition active:scale-95">
             튜토리얼 해보기 🎓
@@ -109,30 +109,30 @@
     </div>
   </main>
 
-  <!-- Bottom Mobile Controls -->
-  <footer class="w-full max-w-2xl flex items-center justify-between gap-2 pt-1 pb-2 px-1">
-    <div class="flex items-center gap-2.5">
-      <div id="joystick-zone" class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-zinc-900/90 border-2 border-zinc-700 flex items-center justify-center touch-none shadow-inner cursor-pointer" aria-label="이동 조이스틱">
-        <div class="w-10 h-10 rounded-full border border-dashed border-zinc-700/70 pointer-events-none"></div>
-        <div id="joystick-knob" class="absolute w-9 h-9 rounded-full bg-sky-400/90 border-2 border-white shadow-lg pointer-events-none transition-transform duration-75"></div>
-      </div>
+  <!-- Bottom Mobile Controls (Padded comfortably away from screen edges) -->
+  <footer class="w-full max-w-2xl flex items-center justify-between gap-2 pt-2 pb-5 px-4 sm:px-6">
+    <div id="joystick-touch-pad" class="flex-1 h-28 touch-none cursor-pointer" aria-label="이동 터치 영역"></div>
 
-    </div>
-
-    <div class="flex flex-col items-end gap-1.5">
-      <div class="flex items-center gap-1.5">
-        <button id="btn-discard" type="button" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold text-zinc-200 active:scale-95 cursor-pointer">
-          🗑️ 타일 버리기
-        </button>
-        <button id="btn-ult" type="button" class="px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs font-black active:scale-95 cursor-pointer transition">
-          🌟 필살기 (0/3)
-        </button>
-      </div>
-      <button id="btn-attack" type="button" class="w-full px-5 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 text-sm font-black shadow-lg active:scale-95 cursor-pointer transition">
-        ⚔️ 체스 공격
+    <div class="relative w-36 h-24 sm:w-40 sm:h-28 flex items-end justify-end shrink-0 mr-1 mb-1">
+      <button id="btn-ult" type="button" title="필살기" class="absolute top-0 left-3 w-12 h-12 rounded-full bg-amber-500/20 border-2 border-amber-400/50 text-amber-200 flex flex-col items-center justify-center leading-none active:scale-95 cursor-pointer transition shadow-md">
+        <span class="text-base">🌟</span>
+        <span class="text-[9px] font-black mt-0.5">0/3</span>
+      </button>
+      <button id="btn-discard" type="button" title="타일 버리기" class="absolute bottom-1 left-0 w-12 h-12 rounded-full bg-zinc-800 hover:bg-zinc-700 border-2 border-zinc-600 text-zinc-200 flex flex-col items-center justify-center leading-none active:scale-95 cursor-pointer transition shadow-md">
+        <span class="text-base">🗑️</span>
+        <span class="text-[9px] font-bold mt-0.5">버리기</span>
+      </button>
+      <button id="btn-attack" type="button" title="체스 공격" class="w-20 h-20 sm:w-22 sm:h-22 rounded-full bg-sky-500 hover:bg-sky-400 border-4 border-sky-200/80 text-zinc-950 flex flex-col items-center justify-center leading-tight shadow-xl active:scale-95 cursor-pointer transition">
+        <span class="text-xl">⚔️</span>
+        <span class="text-[11px] font-black">0발</span>
       </button>
     </div>
   </footer>
+
+  <!-- Floating Dynamic Joystick (Hidden until touched) -->
+  <div id="floating-joystick" class="fixed z-40 hidden pointer-events-none -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full bg-zinc-900/60 border-2 border-sky-400/60 backdrop-blur-[1px] flex items-center justify-center">
+    <div id="floating-knob" class="w-10 h-10 rounded-full bg-sky-400/90 border-2 border-white shadow-lg"></div>
+  </div>
 
   <!-- Badge Notification Anchor -->
   <div id="badge-anchor" class="fixed top-14 left-1/2 z-50 pointer-events-none"></div>
@@ -860,16 +860,18 @@
 
         const atkBtn = document.getElementById('btn-attack');
         const nextShot = game.ammoQueue[0];
-        atkBtn.textContent = nextShot
-          ? `⚔️ 체스 공격 (${game.ammoQueue.length}발 · ${nextShot.range}칸${nextShot.stun ? '⚡' : ''})`
-          : '⚔️ 체스 공격 (0발)';
+        atkBtn.innerHTML = nextShot
+          ? `<span class="text-xl">⚔️</span><span class="text-[11px] font-black">${game.ammoQueue.length}발 · ${nextShot.range}칸${nextShot.stun ? '⚡' : ''}</span>`
+          : `<span class="text-xl">⚔️</span><span class="text-[11px] font-black">0발</span>`;
         atkBtn.style.opacity = game.ammoQueue.length > 0 && game.player.atkCd <= 0 ? '1' : '0.5';
 
         const ultBtn = document.getElementById('btn-ult');
-        ultBtn.textContent = game.ultCharge >= 3 ? '🌟 필살기 발동!' : `🌟 필살기 (${game.ultCharge}/3)`;
+        ultBtn.innerHTML = game.ultCharge >= 3
+          ? `<span class="text-base">🌟</span><span class="text-[9px] font-black mt-0.5">발동!</span>`
+          : `<span class="text-base">🌟</span><span class="text-[9px] font-black mt-0.5">${game.ultCharge}/3</span>`;
         ultBtn.className = game.ultCharge >= 3
-          ? 'px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-black active:scale-95 cursor-pointer shadow-lg animate-pulse'
-          : 'px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200/70 text-xs font-bold cursor-pointer';
+          ? 'absolute top-0 left-3 w-12 h-12 rounded-full bg-amber-400 hover:bg-amber-300 border-2 border-white text-zinc-950 flex flex-col items-center justify-center leading-none active:scale-95 cursor-pointer shadow-lg animate-pulse'
+          : 'absolute top-0 left-3 w-12 h-12 rounded-full bg-amber-500/20 border-2 border-amber-400/50 text-amber-200 flex flex-col items-center justify-center leading-none active:scale-95 cursor-pointer transition shadow-md';
       }
 
       // ---------- Tutorial & Start ----------
@@ -1001,9 +1003,8 @@
       // ---------- Update Loop ----------
       const keys = {};
       let joyActiveId = null;
+      let joyOrigin = { x: 0, y: 0 };
       let joyVec = { x: 0, y: 0 };
-      let pointerActive = false;
-      let pointerTarget = null;
 
       function update(dt) {
         if (!game.running || game.over) return;
@@ -1032,14 +1033,6 @@
         if (mx === 0 && my === 0 && (Math.abs(joyVec.x) > 0.08 || Math.abs(joyVec.y) > 0.08)) {
           mx = joyVec.x;
           my = joyVec.y;
-        } else if (mx === 0 && my === 0 && pointerActive && pointerTarget) {
-          const dx = pointerTarget.x - p.x;
-          const dy = pointerTarget.y - p.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist > 0.12) {
-            mx = dx / dist;
-            my = dy / dist;
-          }
         }
 
         const len = Math.hypot(mx, my);
@@ -1347,53 +1340,51 @@
       });
       window.addEventListener('keyup', e => { keys[e.code] = false; });
 
-      function updatePointer(clientX, clientY) {
-        const rect = canvas.getBoundingClientRect();
-        pointerTarget = {
-          x: ((clientX - rect.left) / rect.width) * GRID,
-          y: ((clientY - rect.top) / rect.height) * GRID
-        };
+      const floatJoy = document.getElementById('floating-joystick');
+      const floatKnob = document.getElementById('floating-knob');
+      const touchPad = document.getElementById('joystick-touch-pad');
+      const maxJoyR = 30;
+
+      function startFloatingJoystick(e) {
+        if (!game.running || game.over || joyActiveId !== null) return;
+        e.preventDefault();
+        joyActiveId = e.pointerId;
+        joyOrigin = { x: e.clientX, y: e.clientY };
+        floatJoy.style.left = `${e.clientX}px`;
+        floatJoy.style.top = `${e.clientY}px`;
+        floatKnob.style.transform = 'translate(0px, 0px)';
+        floatJoy.classList.remove('hidden');
+        joyVec.x = 0;
+        joyVec.y = 0;
       }
-      canvas.addEventListener('pointerdown', e => {
-        if (!game.running || game.over) return;
-        pointerActive = true;
-        updatePointer(e.clientX, e.clientY);
-      });
-      window.addEventListener('pointermove', e => { if (pointerActive) updatePointer(e.clientX, e.clientY); });
-      window.addEventListener('pointerup', () => { pointerActive = false; pointerTarget = null; });
 
-      const joyZone = document.getElementById('joystick-zone');
-      const joyKnob = document.getElementById('joystick-knob');
-      const maxJoyR = 24;
-
-      function updateJoystick(clientX, clientY) {
-        const rect = joyZone.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        let dx = clientX - cx;
-        let dy = clientY - cy;
+      function moveFloatingJoystick(e) {
+        if (e.pointerId !== joyActiveId) return;
+        let dx = e.clientX - joyOrigin.x;
+        let dy = e.clientY - joyOrigin.y;
         const dist = Math.hypot(dx, dy);
-        if (dist > maxJoyR) { dx = (dx / dist) * maxJoyR; dy = (dy / dist) * maxJoyR; }
-        joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        if (dist > maxJoyR) {
+          dx = (dx / dist) * maxJoyR;
+          dy = (dy / dist) * maxJoyR;
+        }
+        floatKnob.style.transform = `translate(${dx}px, ${dy}px)`;
         joyVec.x = dx / maxJoyR;
         joyVec.y = dy / maxJoyR;
       }
 
-      function resetJoystick() {
+      function stopFloatingJoystick(e) {
+        if (e.pointerId !== joyActiveId) return;
         joyActiveId = null;
-        joyVec.x = 0; joyVec.y = 0;
-        joyKnob.style.transform = 'translate(0px, 0px)';
+        joyVec.x = 0;
+        joyVec.y = 0;
+        floatJoy.classList.add('hidden');
       }
 
-      joyZone.addEventListener('pointerdown', e => {
-        e.preventDefault();
-        joyActiveId = e.pointerId;
-        joyZone.setPointerCapture(e.pointerId);
-        updateJoystick(e.clientX, e.clientY);
-      });
-      joyZone.addEventListener('pointermove', e => { if (e.pointerId === joyActiveId) updateJoystick(e.clientX, e.clientY); });
-      joyZone.addEventListener('pointerup', e => { if (e.pointerId === joyActiveId) resetJoystick(); });
-      joyZone.addEventListener('pointercancel', e => { if (e.pointerId === joyActiveId) resetJoystick(); });
+      canvas.addEventListener('pointerdown', startFloatingJoystick);
+      touchPad.addEventListener('pointerdown', startFloatingJoystick);
+      window.addEventListener('pointermove', moveFloatingJoystick);
+      window.addEventListener('pointerup', stopFloatingJoystick);
+      window.addEventListener('pointercancel', stopFloatingJoystick);
 
       document.getElementById('btn-tutorial').addEventListener('click', startTutorial);
       document.getElementById('btn-start').addEventListener('click', () => startGame(1, false));
