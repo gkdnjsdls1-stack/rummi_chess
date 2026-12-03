@@ -48,7 +48,7 @@
     </div>
   </header>
 
-  <!-- Held Rummikub Hand Tray -->
+  <!-- Held Rummikub Hand Tray (6 slots) -->
   <section class="w-full max-w-2xl my-1.5 flex items-center justify-between gap-2 bg-zinc-900/80 border border-zinc-800 rounded-xl px-3 py-2">
     <div class="flex items-center gap-2">
       <span class="text-[11px] sm:text-xs font-bold text-zinc-400 shrink-0">내 타일 (6칸)</span>
@@ -62,8 +62,8 @@
       </div>
     </div>
     <div class="text-right">
-      <div class="text-[10px] sm:text-xs text-zinc-400">이동은 자유롭게! 공격은 체스 장판으로!</div>
-      <div class="text-[10px] sm:text-xs font-bold text-amber-300">조합 숫자 합이 클수록 체스 장판 사거리 UP!</div>
+      <div id="hud-promo" class="text-[10px] sm:text-xs text-zinc-400">폰 승급: 0/3킬</div>
+      <div class="text-[10px] sm:text-xs font-bold text-amber-300">★ 조커 · 4장+ 스턴 장판</div>
     </div>
   </section>
 
@@ -72,12 +72,12 @@
     <div id="canvas-container" class="relative w-full max-w-[520px] aspect-square rounded-2xl overflow-hidden border-2 border-zinc-800 bg-[#121420] shadow-2xl">
       <canvas id="game-canvas" class="block w-full h-full"></canvas>
 
-      <!-- Tutorial Banner (Live during tutorial) -->
+      <!-- Tutorial Banner -->
       <div id="tutorial-banner" class="hidden absolute top-2.5 left-2.5 right-2.5 z-20 rounded-xl bg-zinc-950/90 border border-amber-400/70 px-3.5 py-2 text-center shadow-xl pointer-events-none">
         <p id="tutorial-text" class="text-xs sm:text-sm font-bold text-amber-300"></p>
       </div>
 
-      <!-- Start Overlay (Clean, zero wall of text) -->
+      <!-- Start Overlay -->
       <div id="overlay-start" class="absolute inset-0 bg-zinc-950/88 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center space-y-5">
         <div class="text-4xl">♟️♞♝♜♛♚</div>
         <h2 class="text-2xl font-black text-amber-300">체스 릴레이 × 루미큐브 브롤</h2>
@@ -97,31 +97,38 @@
         <h2 id="end-title" class="text-2xl font-black text-rose-400">체크메이트!</h2>
         <p id="final-stats" class="text-sm text-zinc-200 leading-relaxed"></p>
         <div id="earned-badges" class="flex flex-wrap justify-center gap-1.5"></div>
-        <button id="btn-restart" type="button" class="px-8 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-black text-sm sm:text-base shadow-lg cursor-pointer transition active:scale-95">
-          다시 도전하기 🔄
-        </button>
+        <div class="flex flex-col w-full max-w-[240px] gap-2">
+          <button id="btn-next-level" type="button" class="hidden w-full py-3.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-zinc-950 font-black text-sm shadow-lg cursor-pointer transition active:scale-95">
+            다음 레벨 도전 ▶
+          </button>
+          <button id="btn-restart" type="button" class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-black text-sm shadow-lg cursor-pointer transition active:scale-95">
+            LV.1부터 다시하기 🔄
+          </button>
+        </div>
       </div>
     </div>
   </main>
 
-  <!-- Bottom Controls (Virtual Joystick + Chess Attack + Discard) -->
-  <footer class="w-full max-w-2xl flex items-center justify-between gap-3 pt-1 pb-2 px-1">
-    <div class="flex items-center gap-3">
+  <!-- Bottom Mobile Controls -->
+  <footer class="w-full max-w-2xl flex items-center justify-between gap-2 pt-1 pb-2 px-1">
+    <div class="flex items-center gap-2.5">
       <div id="joystick-zone" class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-zinc-900/90 border-2 border-zinc-700 flex items-center justify-center touch-none shadow-inner cursor-pointer" aria-label="이동 조이스틱">
         <div class="w-10 h-10 rounded-full border border-dashed border-zinc-700/70 pointer-events-none"></div>
         <div id="joystick-knob" class="absolute w-9 h-9 rounded-full bg-sky-400/90 border-2 border-white shadow-lg pointer-events-none transition-transform duration-75"></div>
       </div>
-      <div class="text-[11px] text-zinc-400 leading-snug">
-        <div>조이스틱 드래그로 이동</div>
-        <div>하늘색 점선 = 공격 범위</div>
-      </div>
+
     </div>
 
-    <div class="flex flex-col items-end gap-2">
-      <button id="btn-discard" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold text-zinc-200 active:scale-95 cursor-pointer">
-        🗑️ 타일 버리기
-      </button>
-      <button id="btn-attack" type="button" class="px-5 py-3.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 text-sm font-black shadow-lg active:scale-95 cursor-pointer transition">
+    <div class="flex flex-col items-end gap-1.5">
+      <div class="flex items-center gap-1.5">
+        <button id="btn-discard" type="button" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold text-zinc-200 active:scale-95 cursor-pointer">
+          🗑️ 타일 버리기
+        </button>
+        <button id="btn-ult" type="button" class="px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs font-black active:scale-95 cursor-pointer transition">
+          🌟 필살기 (0/3)
+        </button>
+      </div>
+      <button id="btn-attack" type="button" class="w-full px-5 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 text-sm font-black shadow-lg active:scale-95 cursor-pointer transition">
         ⚔️ 체스 공격
       </button>
     </div>
@@ -208,11 +215,27 @@
         return arr;
       }
 
-      function buildEnemyPool() {
-        // Tiered difficulty curve: Pawns early -> Knights/Bishops mid -> Rooks/Queen late -> King last
-        const early = ['pawn', 'pawn', 'pawn', 'pawn', 'pawn', 'pawn'];
-        const mid = shuffle(['pawn', 'pawn', 'knight', 'knight', 'bishop', 'bishop']);
-        const late = shuffle(['rook', 'rook', 'queen']);
+      function buildEnemyPool(level = 1) {
+        if (level === 1) {
+          return Array(16).fill('pawn');
+        }
+        if (level === 2) {
+          return [
+            'pawn', 'pawn', 'pawn', 'pawn',
+            ...shuffle(['pawn', 'pawn', 'pawn', 'pawn', 'knight', 'knight']),
+            ...shuffle(['pawn', 'pawn', 'knight', 'knight', 'bishop', 'bishop'])
+          ];
+        }
+        if (level === 3) {
+          return [
+            ...shuffle(['pawn', 'pawn', 'pawn', 'pawn', 'knight', 'bishop']),
+            ...shuffle(['pawn', 'pawn', 'pawn', 'pawn', 'knight', 'knight', 'bishop', 'bishop']),
+            ...shuffle(['rook', 'rook'])
+          ];
+        }
+        const early = shuffle(['pawn', 'pawn', 'pawn', 'pawn', 'knight', 'bishop']);
+        const mid = shuffle(['pawn', 'pawn', 'pawn', 'pawn', 'knight', 'bishop', 'rook']);
+        const late = shuffle(['rook', 'queen']);
         return [...early, ...mid, ...late, 'king'];
       }
 
@@ -225,9 +248,13 @@
         running: false,
         over: false,
         tutorialStep: 0,
+        level: 1,
         score: 0,
         meldsCount: 0,
         ammoQueue: [],
+        ultCharge: 0,
+        pawnKills: 0,
+        pawnPromoted: false,
         combo: 1,
         comboTimer: 0,
         shake: 0,
@@ -271,6 +298,7 @@
       function getPlayerAttackCells(range = 2) {
         const piece = MY_ROSTER[game.rosterIdx];
         if (!piece) return [];
+        const effectiveType = (piece.type === 'pawn' && game.pawnPromoted) ? 'queen' : piece.type;
         const gx = Math.floor(game.player.x);
         const gy = Math.floor(game.player.y);
         const cells = [];
@@ -283,7 +311,7 @@
         };
 
         const reach = Math.max(1, Math.min(7, range));
-        if (piece.type === 'pawn') {
+        if (effectiveType === 'pawn') {
           const fx = Math.round(game.player.facingX);
           const fy = Math.round(game.player.facingY);
           const dx = (fx === 0 && fy === 0) ? 0 : fx;
@@ -297,7 +325,7 @@
           baseDirs.forEach(([bx, by]) => {
             for (let s = 1; s <= stepReach; s++) addCell(gx + bx * s, gy + by * s);
           });
-        } else if (piece.type === 'knight') {
+        } else if (effectiveType === 'knight') {
           const jumps = [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
           jumps.forEach(([ox, oy]) => {
             addCell(gx + ox, gy + oy);
@@ -306,7 +334,7 @@
               addCell(gx + ox, gy + oy + Math.sign(oy));
             }
           });
-        } else if (piece.type === 'king') {
+        } else if (effectiveType === 'king') {
           const rad = reach >= 5 ? 2 : 1;
           for (let ox = -rad; ox <= rad; ox++) {
             for (let oy = -rad; oy <= rad; oy++) {
@@ -315,13 +343,39 @@
           }
         } else {
           const dirs = [];
-          if (piece.type === 'rook' || piece.type === 'queen') dirs.push([1,0],[-1,0],[0,1],[0,-1]);
-          if (piece.type === 'bishop' || piece.type === 'queen') dirs.push([1,1],[1,-1],[-1,1],[-1,-1]);
+          if (effectiveType === 'rook' || effectiveType === 'queen') dirs.push([1,0],[-1,0],[0,1],[0,-1]);
+          if (effectiveType === 'bishop' || effectiveType === 'queen') dirs.push([1,1],[1,-1],[-1,1],[-1,-1]);
           dirs.forEach(([dx, dy]) => {
             for (let s = 1; s <= reach; s++) addCell(gx + dx * s, gy + dy * s);
           });
         }
         return cells;
+      }
+
+      function applyDamageToEnemiesInCells(cells, stunDur = 0, blastColor = '56, 189, 248') {
+        game.playerBlasts.push({ cells, life: 0.28, maxLife: 0.28, rgb: blastColor });
+        let hitAny = false;
+        for (let i = game.enemies.length - 1; i >= 0; i--) {
+          const en = game.enemies[i];
+          const egx = Math.floor(en.x);
+          const egy = Math.floor(en.y);
+          if (cells.some(c => c.gx === egx && c.gy === egy)) {
+            hitAny = true;
+            if (stunDur > 0) en.stun = Math.max(en.stun || 0, stunDur);
+            en.hp -= 1;
+            if (en.hp <= 0) {
+              game.enemies.splice(i, 1);
+              if (game.tutorialStep === 0) onEnemyKilled(en);
+              else spawnParticles(en.x, en.y, '#fbbf24', 14);
+            } else {
+              // Boss King took 1 damage
+              sfx(310, 0.1, 'square', 0.08);
+              spawnParticles(en.x, en.y, '#fb7185', 10);
+              addFloatText(en.x, en.y - 0.4, `킹 HP ${en.hp}/${en.maxHp}`, '#fda4af');
+            }
+          }
+        }
+        return hitAny;
       }
 
       function triggerChessAttack() {
@@ -334,61 +388,143 @@
         }
         if (p.atkCd > 0) return;
 
-        const range = game.ammoQueue.shift();
-        const cells = getPlayerAttackCells(range);
+        const shot = game.ammoQueue.shift();
+        const cells = getPlayerAttackCells(shot.range);
         p.atkCd = 0.35;
-        game.playerBlasts.push({ cells, life: 0.24, maxLife: 0.24 });
         sfx(420, 0.11, 'square', 0.06, 760);
 
-        // Hit enemies standing in those cells!
-        let hitAny = false;
-        for (let i = game.enemies.length - 1; i >= 0; i--) {
-          const en = game.enemies[i];
-          const egx = Math.floor(en.x);
-          const egy = Math.floor(en.y);
-          if (cells.some(c => c.gx === egx && c.gy === egy)) {
-            game.enemies.splice(i, 1);
-            hitAny = true;
-            if (game.tutorialStep === 0) onEnemyKilled(en, true);
-            else spawnParticles(en.x, en.y, '#fbbf24', 14);
-          }
-        }
+        const hitAny = applyDamageToEnemiesInCells(cells, shot.stun ? 2.5 : 0, shot.stun ? '251, 191, 36' : '56, 189, 248');
+
         if (game.tutorialStep === 1) {
           if (hitAny) {
             setupTutorialStep(2);
           } else {
-            if (game.ammoQueue.length === 0) game.ammoQueue.push(4);
+            if (game.ammoQueue.length === 0) game.ammoQueue.push({ range: 4, stun: false });
             addFloatText(p.x, p.y - 0.3, '사거리 안에 넣고 공격!', '#fbbf24');
           }
         }
         updateHUD();
       }
 
-      // ---------- Rummikub Logic ----------
-      function isValidMeld(cards) {
-        if (cards.length !== 3) return false;
-        const [a, b, c] = cards;
-        const sameNum = a.num === b.num && b.num === c.num;
-        const diffColors = a.color !== b.color && b.color !== c.color && a.color !== c.color;
-        if (sameNum && diffColors) return '같은 숫자 세트!';
+      // ---------- Piece-Specific Ultimates (Feature #3) ----------
+      function triggerUltimate() {
+        if (!game.running || game.over) return;
+        if (game.ultCharge < 3) {
+          addFloatText(game.player.x, game.player.y - 0.3, `필살기 충전 중 (${game.ultCharge}/3)`, '#fbbf24');
+          return;
+        }
+        game.ultCharge = 0;
+        const p = game.player;
+        const piece = MY_ROSTER[game.rosterIdx];
+        const gx = Math.floor(p.x);
+        const gy = Math.floor(p.y);
+        const cells = [];
+        const add = (x, y) => { if (x >= 0 && x < GRID && y >= 0 && y < GRID) cells.push({ gx: x, gy: y }); };
 
-        const sameColor = a.color === b.color && b.color === c.color;
+        game.shake = 14;
+        game.flash = 0.45;
+        playMeldChord();
+
+        if (piece.type === 'pawn') {
+          const fx = Math.round(p.facingX) || 0;
+          const fy = Math.round(p.facingY) || (fx === 0 ? -1 : 0);
+          for (let s = 1; s <= 5; s++) {
+            add(gx + fx * s, gy + fy * s);
+            add(gx + fx * s + (fy !== 0 ? 1 : 0), gy + fy * s + (fx !== 0 ? 1 : 0));
+            add(gx + fx * s - (fy !== 0 ? 1 : 0), gy + fy * s - (fx !== 0 ? 1 : 0));
+          }
+          addFloatText(p.x, p.y - 0.4, '⚡ 폰 돌격 베기!', '#fcd34d');
+        } else if (piece.type === 'knight') {
+          if (game.enemies.length > 0) {
+            const target = game.enemies[0];
+            p.x = Math.max(0.5, Math.min(GRID - 0.5, target.x));
+            p.y = Math.max(0.5, Math.min(GRID - 0.5, target.y));
+          }
+          p.invuln = 1.2;
+          const nx = Math.floor(p.x), ny = Math.floor(p.y);
+          for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++) add(nx + ox, ny + oy);
+          addFloatText(p.x, p.y - 0.4, '⚡ 나이트 강습 착지!', '#fcd34d');
+        } else if (piece.type === 'bishop') {
+          [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([dx, dy]) => {
+            for (let s = 1; s < GRID; s++) add(gx + dx * s, gy + dy * s);
+          });
+          addFloatText(p.x, p.y - 0.4, '⚡ 비숍 성광 X레이저!', '#fcd34d');
+        } else if (piece.type === 'rook') {
+          p.invuln = 1.5;
+          [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx, dy]) => {
+            for (let s = 1; s < GRID; s++) add(gx + dx * s, gy + dy * s);
+          });
+          addFloatText(p.x, p.y - 0.4, '⚡ 룩 무적 십자 포화!', '#fcd34d');
+        } else if (piece.type === 'queen') {
+          for (let x = 0; x < GRID; x++) for (let y = 0; y < GRID; y++) add(x, y);
+          addFloatText(p.x, p.y - 0.4, '⚡ 퀸 로열 노바!', '#fcd34d');
+        } else {
+          p.invuln = 2.5;
+          for (let ox = -2; ox <= 2; ox++) for (let oy = -2; oy <= 2; oy++) add(gx + ox, gy + oy);
+          addFloatText(p.x, p.y - 0.4, '⚡ 킹의 칙령 (무적)!', '#fcd34d');
+        }
+
+        applyDamageToEnemiesInCells(cells, 2.5, '251, 191, 36');
+        updateHUD();
+        if (game.tutorialStep === 5) {
+          setTimeout(() => {
+            if (game.tutorialStep === 5) {
+              addFloatText(game.player.x, game.player.y - 0.4, '실전 출격!', '#34d399');
+              startGame(1, false);
+            }
+          }, 700);
+        }
+      }
+
+      // ---------- Rummikub Logic with Jokers & 3~5 Card Melds (Feature #1) ----------
+      function isValidGroup(cards) {
+        if (cards.length < 3) return false;
+        const nonJokers = cards.filter(c => !c.isJoker);
+        if (nonJokers.length === 0) return '조커 콤보!';
+
+        // Check Set (max 3 colors)
+        if (cards.length <= 3) {
+          const sameNum = nonJokers.every(c => c.num === nonJokers[0].num);
+          const uniqueColors = new Set(nonJokers.map(c => c.color));
+          if (sameNum && uniqueColors.size === nonJokers.length) {
+            return cards.length >= 4 ? '대형 세트!' : '같은 숫자 세트!';
+          }
+        }
+
+        // Check Run (3, 4, or 5 cards)
+        const sameColor = nonJokers.every(c => c.color === nonJokers[0].color);
         if (sameColor) {
-          const nums = [a.num, b.num, c.num].sort((x, y) => x - y);
-          if (nums[0] + 1 === nums[1] && nums[1] + 1 === nums[2]) return '연속 숫자 런!';
+          const nums = nonJokers.map(c => c.num);
+          const uniqueNums = new Set(nums);
+          if (uniqueNums.size === nonJokers.length) {
+            const minN = Math.min(...nums);
+            const maxN = Math.max(...nums);
+            if (maxN - minN <= cards.length - 1) {
+              return cards.length >= 4 ? `${cards.length}장 대형 런!` : '연속 숫자 런!';
+            }
+          }
         }
         return false;
       }
 
+      function findCombinations(arr, k, start = 0, curr = [], res = []) {
+        if (curr.length === k) { res.push([...curr]); return res; }
+        for (let i = start; i < arr.length; i++) {
+          curr.push(i);
+          findCombinations(arr, k, i + 1, curr, res);
+          curr.pop();
+        }
+        return res;
+      }
+
       function findMeldInHand(cards) {
-        for (let i = 0; i < cards.length; i++) {
-          for (let j = i + 1; j < cards.length; j++) {
-            for (let k = j + 1; k < cards.length; k++) {
-              const meldName = isValidMeld([cards[i], cards[j], cards[k]]);
-              if (meldName) {
-                return { name: meldName, indices: [i, j, k] };
-              }
-            }
+        for (const size of [5, 4, 3]) {
+          if (cards.length < size) continue;
+          const combos = findCombinations(cards, size);
+          for (const idxs of combos) {
+            const picked = idxs.map(i => cards[i]);
+            const name = isValidGroup(picked);
+            if (name) return { name, indices: idxs, size };
           }
         }
         return null;
@@ -402,18 +538,24 @@
           const div = document.createElement('button');
           div.type = 'button';
           if (card) {
-            const col = COLORS.find(c => c.id === card.color);
-            div.className = 'w-8 h-9 rounded-lg border-2 font-black text-xs sm:text-sm flex items-center justify-center shadow cursor-pointer transition hover:scale-105';
-            div.style.borderColor = col.hex;
-            div.style.backgroundColor = col.bg;
-            div.style.color = col.hex;
-            div.textContent = card.num;
+            if (card.isJoker) {
+              div.className = 'w-8 h-9 rounded-lg border-2 border-purple-400 bg-purple-950 text-purple-200 font-black text-xs sm:text-sm flex items-center justify-center shadow cursor-pointer transition hover:scale-105';
+              div.textContent = '★';
+            } else {
+              const col = COLORS.find(c => c.id === card.color);
+              div.className = 'w-8 h-9 rounded-lg border-2 font-black text-xs sm:text-sm flex items-center justify-center shadow cursor-pointer transition hover:scale-105';
+              div.style.borderColor = col.hex;
+              div.style.backgroundColor = col.bg;
+              div.style.color = col.hex;
+              div.textContent = card.num;
+            }
             div.title = '탭해서 버리기';
             div.addEventListener('click', () => {
               if (!game.running || game.over) return;
               game.hand.splice(i, 1);
               sfx(260, 0.06, 'sine', 0.05);
               renderHand();
+              if (game.tutorialStep === 2) setupTutorialStep(3);
             });
           } else {
             div.className = 'w-8 h-9 rounded-lg border border-dashed border-zinc-700 bg-zinc-950/60 flex items-center justify-center text-xs text-zinc-600';
@@ -428,14 +570,31 @@
         game.hand.shift();
         sfx(260, 0.06, 'sine', 0.05);
         renderHand();
+        if (game.tutorialStep === 2) setupTutorialStep(3);
       }
 
-      function onEnemyKilled(en, byChess) {
+      function onEnemyKilled(en) {
+        if (en.isMinion) {
+          spawnParticles(en.x, en.y, '#a1a1aa', 10);
+          return;
+        }
         game.enemiesKilled += 1;
-        const pts = (byChess ? 80 : 50) * game.combo;
+        const pts = (en.isBoss ? 300 : 80) * game.combo;
         game.score += pts;
-        spawnParticles(en.x, en.y, '#fbbf24', 12);
-        addFloatText(en.x, en.y - 0.3, byChess ? `체스 타격 +${pts}` : `+${pts}`, '#fcd34d');
+        spawnParticles(en.x, en.y, '#fbbf24', 14);
+        addFloatText(en.x, en.y - 0.3, en.isBoss ? `보스 킹 격파! +${pts}` : `+${pts}`, '#fcd34d');
+
+        // Pawn Promotion Check (Feature #2)
+        if (game.rosterIdx === 0 && !game.pawnPromoted) {
+          game.pawnKills += 1;
+          if (game.pawnKills >= 3) {
+            game.pawnPromoted = true;
+            game.flash = 0.5;
+            playMeldChord();
+            addFloatText(game.player.x, game.player.y - 0.5, '✨ 폰 프로모션! 퀸 사거리 획득!', '#38bdf8');
+            showBadge('폰의 반란 (3킬 승급)', '👑');
+          }
+        }
 
         updateHUD();
         if (game.enemiesKilled >= game.totalEnemies) {
@@ -444,27 +603,28 @@
         }
       }
 
-      function triggerMeld(meldName, range) {
+      function triggerMeld(meldName, range, isBig) {
         game.meldsCount += 1;
-        game.ammoQueue.push(range);
-        const gained = 100 * game.combo;
+        game.ammoQueue.push({ range: isBig ? 7 : range, stun: isBig });
+        game.ultCharge = Math.min(3, game.ultCharge + 1);
+        const gained = (isBig ? 220 : 100) * game.combo;
         game.score += gained;
         game.combo = Math.min(8, game.combo + 1);
         game.comboTimer = 9.0;
-        game.shake = 7;
+        game.shake = isBig ? 10 : 6;
         game.flash = 0.35;
         playMeldChord();
 
-        addFloatText(game.player.x, game.player.y - 0.5, `${meldName} 사거리 ${range}칸 장전!`, '#34d399');
-        spawnParticles(game.player.x, game.player.y, '#34d399', 18);
+        addFloatText(game.player.x, game.player.y - 0.5, isBig ? `${meldName} 스턴 장판 장전!` : `${meldName} (${range}칸)`, '#34d399');
+        spawnParticles(game.player.x, game.player.y, isBig ? '#c084fc' : '#34d399', 20);
 
         if (game.meldsCount === 1) showBadge('입문자 (첫 루미큐브 장전)', '🥉');
         if (game.combo >= 3) showBadge('열정가 (3연속 콤보)', '🔥');
 
         renderHand();
         updateHUD();
-        if (game.tutorialStep === 2) {
-          setTimeout(() => { if (game.tutorialStep === 2) setupTutorialStep(3); }, 650);
+        if (game.tutorialStep === 3) {
+          setTimeout(() => { if (game.tutorialStep === 3) setupTutorialStep(4); }, 650);
         }
       }
 
@@ -475,16 +635,22 @@
         const y = 0.5 + Math.floor(Math.random() * GRID);
         if (Math.hypot(x - game.player.x, y - game.player.y) < 1.0) return;
 
-        const col = COLORS[Math.floor(Math.random() * COLORS.length)];
-        const num = 1 + Math.floor(Math.random() * 4);
-        game.tiles.push({ x, y, color: col.id, num, bob: Math.random() * Math.PI * 2, life: 18 });
+        if (Math.random() < 0.14) {
+          game.tiles.push({ x, y, isJoker: true, num: 4, bob: Math.random() * Math.PI * 2, life: 18 });
+        } else {
+          const col = COLORS[Math.floor(Math.random() * COLORS.length)];
+          const num = 1 + Math.floor(Math.random() * 4);
+          game.tiles.push({ x, y, isJoker: false, color: col.id, num, bob: Math.random() * Math.PI * 2, life: 18 });
+        }
       }
 
       function spawnEnemyFromPool() {
         if (game.enemyPool.length === 0) return;
-        if (game.enemies.length >= 5) return;
+        const maxOnBoard = Math.min(7, 4 + game.level);
+        if (game.enemies.length >= maxOnBoard) return;
 
         const type = game.enemyPool.shift();
+        const isBoss = type === 'king';
         const edge = Math.floor(Math.random() * 4);
         let gx = 0, gy = 0;
         if (edge === 0) { gx = Math.floor(Math.random() * GRID); gy = 0; }
@@ -492,12 +658,24 @@
         else if (edge === 2) { gx = Math.floor(Math.random() * GRID); gy = GRID - 1; }
         else { gx = 0; gy = Math.floor(Math.random() * GRID); }
 
+        if (isBoss) {
+          addFloatText(4, 1.5, '👑 최종 보스 킹 등장!', '#fb7185');
+          sfx(220, 0.25, 'sawtooth', 0.08, 110);
+        }
+
+        const spdMult = 1 + (game.level - 1) * 0.14;
+        const bossHp = 3 + (game.level - 1);
         game.enemies.push({
           type,
+          isBoss,
+          isMinion: false,
+          hp: isBoss ? bossHp : 1,
+          maxHp: isBoss ? bossHp : 1,
+          stun: 0,
           x: gx + 0.5,
           y: gy + 0.5,
-          cd: 1.5 + Math.random() * 1.1,
-          speed: type === 'pawn' ? 1.1 : 0.45
+          cd: Math.max(0.8, (1.5 + Math.random() * 1.0) - (game.level - 1) * 0.15),
+          speed: (type === 'pawn' ? 1.1 : isBoss ? 0.55 : 0.45) * spdMult
         });
       }
 
@@ -520,21 +698,19 @@
             if (ex + sx >= 0 && ex + sx < GRID && ey - 1 >= 0) cells.push({ gx: ex + sx, gy: ey - 1 });
             if (ex + sx >= 0 && ex + sx < GRID && ey + 1 < GRID) cells.push({ gx: ex + sx, gy: ey + 1 });
           }
-          if (cells.length > 0) {
-            game.hazards.push({ cells, timer: 0.9, active: 0.22, color: '#fb7185' });
-          }
+          if (cells.length > 0) game.hazards.push({ cells, timer: Math.max(0.55, 0.9 - (game.level - 1) * 0.08), active: 0.22, color: '#fb7185' });
         } else if (en.type === 'rook') {
           const horizontal = Math.abs(py - ey) <= Math.abs(px - ex);
           const cells = [];
           for (let i = 0; i < GRID; i++) cells.push(horizontal ? { gx: i, gy: ey } : { gx: ex, gy: i });
-          game.hazards.push({ cells, timer: 1.05, active: 0.24, color: '#fb7185' });
+          game.hazards.push({ cells, timer: Math.max(0.65, 1.05 - (game.level - 1) * 0.08), active: 0.24, color: '#fb7185' });
         } else if (en.type === 'bishop') {
           const cells = [];
           for (let d = -GRID; d <= GRID; d++) {
             if (ex + d >= 0 && ex + d < GRID && ey + d >= 0 && ey + d < GRID) cells.push({ gx: ex + d, gy: ey + d });
             if (ex + d >= 0 && ex + d < GRID && ey - d >= 0 && ey - d < GRID) cells.push({ gx: ex + d, gy: ey - d });
           }
-          game.hazards.push({ cells, timer: 1.15, active: 0.24, color: '#a78bfa' });
+          game.hazards.push({ cells, timer: Math.max(0.7, 1.15 - (game.level - 1) * 0.08), active: 0.24, color: '#a78bfa' });
         } else if (en.type === 'knight') {
           const jumps = [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
           const valid = jumps
@@ -545,20 +721,43 @@
             const target = valid[0];
             game.hazards.push({ cells: [target], timer: 0.9, active: 0.25, color: '#f59e0b', leapEnemy: en, dest: target });
           }
-        } else if (en.type === 'queen' || en.type === 'king') {
+        } else if (en.type === 'queen') {
           const cells = [];
-          const range = en.type === 'king' ? 1 : GRID;
           for (let dx = -1; dx <= 1; dx++) {
             for (let dy = -1; dy <= 1; dy++) {
               if (dx === 0 && dy === 0) continue;
-              for (let s = 1; s <= range; s++) {
-                const nx = ex + dx * s;
-                const ny = ey + dy * s;
+              for (let s = 1; s < GRID; s++) {
+                const nx = ex + dx * s, ny = ey + dy * s;
                 if (nx >= 0 && nx < GRID && ny >= 0 && ny < GRID) cells.push({ gx: nx, gy: ny });
               }
             }
           }
           game.hazards.push({ cells, timer: 1.25, active: 0.24, color: '#ec4899' });
+        } else if (en.type === 'king') {
+          // Boss King special pattern (Feature #4)
+          const cells = [];
+          for (let dx = -1; dx <= 1; dx++) {
+            for (let dy = -1; dy <= 1; dy++) {
+              if (dx === 0 && dy === 0) continue;
+              const nx = ex + dx, ny = ey + dy;
+              if (nx >= 0 && nx < GRID && ny >= 0 && ny < GRID) cells.push({ gx: nx, gy: ny });
+            }
+          }
+          // Plus 4 random "checkmate lock" squares
+          for (let k = 0; k < 4; k++) {
+            cells.push({ gx: Math.floor(Math.random() * GRID), gy: Math.floor(Math.random() * GRID) });
+          }
+          game.hazards.push({ cells, timer: 1.15, active: 0.26, color: '#e11d48' });
+
+          // Summon 1 guard pawn if board has room
+          if (game.enemies.length < 3) {
+            game.enemies.push({
+              type: 'pawn', isBoss: false, isMinion: true, hp: 1, maxHp: 1, stun: 0,
+              x: Math.max(0.5, Math.min(GRID - 0.5, ex + (Math.random() > 0.5 ? 1 : -1))),
+              y: Math.max(0.5, Math.min(GRID - 0.5, ey + (Math.random() > 0.5 ? 1 : -1))),
+              cd: 1.4, speed: 1.05
+            });
+          }
         }
       }
 
@@ -594,19 +793,14 @@
           const ang = Math.random() * Math.PI * 2;
           const spd = 1.5 + Math.random() * 4.5;
           game.particles.push({
-            x, y,
-            vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd,
-            life: 0.45 + Math.random() * 0.25,
-            maxLife: 0.7,
-            color,
-            size: 3 + Math.random() * 4
+            x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+            life: 0.45 + Math.random() * 0.25, maxLife: 0.7, color, size: 3 + Math.random() * 4
           });
         }
       }
 
       function addFloatText(x, y, text, color) {
-        game.floatTexts.push({ x, y, text, color, life: 1.1 });
+        game.floatTexts.push({ x, y, text, color, life: 1.15 });
       }
 
       function renderEndModal(isWin) {
@@ -614,11 +808,19 @@
         game.over = true;
         document.getElementById('end-emoji').textContent = isWin ? '🏆' : '💥';
         const titleEl = document.getElementById('end-title');
-        titleEl.textContent = isWin ? '상대 16기물 전멸! 승리!' : '킹 전사 · 체크메이트!';
+        titleEl.textContent = isWin ? `LEVEL ${game.level} 클리어!` : `LEVEL ${game.level} · 체크메이트!`;
         titleEl.className = isWin ? 'text-2xl font-black text-amber-300' : 'text-2xl font-black text-rose-400';
 
         document.getElementById('final-stats').innerHTML =
-          `처치한 상대 기물: <strong class="text-sky-300">${game.enemiesKilled}/16</strong> · 최종 점수: <strong class="text-amber-300">${game.score}점</strong><br/>완성한 루미큐브 콤보: ${game.meldsCount}회`;
+          `처치한 상대 기물: <strong class="text-sky-300">${game.enemiesKilled}/16</strong> · 누적 점수: <strong class="text-amber-300">${game.score}점</strong><br/>완성한 루미큐브 콤보: ${game.meldsCount}회`;
+
+        const nextBtn = document.getElementById('btn-next-level');
+        if (isWin) {
+          nextBtn.textContent = `LEVEL ${game.level + 1} 도전 (더 어려워짐!) ▶`;
+          nextBtn.classList.remove('hidden');
+        } else {
+          nextBtn.classList.add('hidden');
+        }
 
         const badgeBox = document.getElementById('earned-badges');
         badgeBox.innerHTML = '';
@@ -638,19 +840,39 @@
       function updateHUD() {
         const cur = MY_ROSTER[game.rosterIdx];
         document.getElementById('hud-my-icon').textContent = cur.icon;
-        document.getElementById('hud-my-name').textContent = cur.name;
+        document.getElementById('hud-my-name').textContent = (game.rosterIdx === 0 && game.pawnPromoted) ? '승급 폰(퀸 범위)' : cur.name;
         const left = game.totalEnemies - game.enemiesKilled;
-        document.getElementById('hud-wave').textContent = `상대 남은 기물 ${left}/16 · ${game.score}점`;
+        document.getElementById('hud-wave').textContent = `LV.${game.level} · 남은 기물 ${left}/16 · ${game.score}점`;
         document.getElementById('hud-roster').textContent = MY_ROSTER.slice(game.rosterIdx).map(p => p.icon).join('');
         document.getElementById('hud-combo').textContent = `콤보 x${game.combo}`;
+
+        const promoEl = document.getElementById('hud-promo');
+        if (game.pawnPromoted) {
+          promoEl.textContent = '✨ 폰 승급 완료! (퀸 사거리)';
+          promoEl.className = 'text-[10px] sm:text-xs font-bold text-sky-300';
+        } else if (game.rosterIdx === 0) {
+          promoEl.textContent = `폰 승급: ${game.pawnKills}/3킬`;
+          promoEl.className = 'text-[10px] sm:text-xs text-zinc-400';
+        } else {
+          promoEl.textContent = `현재 기물: ${cur.name}`;
+          promoEl.className = 'text-[10px] sm:text-xs text-zinc-400';
+        }
+
         const atkBtn = document.getElementById('btn-attack');
-        const nextRange = game.ammoQueue[0];
-        atkBtn.textContent = nextRange
-          ? `⚔️ 체스 공격 (${game.ammoQueue.length}발 · ${nextRange}칸)`
+        const nextShot = game.ammoQueue[0];
+        atkBtn.textContent = nextShot
+          ? `⚔️ 체스 공격 (${game.ammoQueue.length}발 · ${nextShot.range}칸${nextShot.stun ? '⚡' : ''})`
           : '⚔️ 체스 공격 (0발)';
         atkBtn.style.opacity = game.ammoQueue.length > 0 && game.player.atkCd <= 0 ? '1' : '0.5';
+
+        const ultBtn = document.getElementById('btn-ult');
+        ultBtn.textContent = game.ultCharge >= 3 ? '🌟 필살기 발동!' : `🌟 필살기 (${game.ultCharge}/3)`;
+        ultBtn.className = game.ultCharge >= 3
+          ? 'px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-black active:scale-95 cursor-pointer shadow-lg animate-pulse'
+          : 'px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200/70 text-xs font-bold cursor-pointer';
       }
 
+      // ---------- Tutorial & Start ----------
       function setupTutorialStep(step) {
         game.tutorialStep = step;
         const banner = document.getElementById('tutorial-banner');
@@ -668,24 +890,44 @@
           game.player.y = 5.5;
           game.player.facingX = 0;
           game.player.facingY = -1;
-          game.ammoQueue = [4, 4, 4, 4, 4];
-          game.enemies.push({ type: 'pawn', x: 4.5, y: 3.5, cd: 99, speed: 0 });
-          txt.textContent = '1/3 · 조이스틱으로 다가가서 [⚔️ 체스 공격]을 눌러보세요!';
+          game.ammoQueue = [
+            { range: 4, stun: false }, { range: 4, stun: false },
+            { range: 4, stun: false }, { range: 4, stun: false }, { range: 4, stun: false }
+          ];
+          game.enemies.push({ type: 'pawn', isBoss: false, isMinion: false, hp: 1, maxHp: 1, stun: 0, x: 4.5, y: 3.5, cd: 99, speed: 0 });
+          txt.textContent = '1/5 · 조이스틱으로 다가가서 [⚔️ 체스 공격]을 눌러보세요!';
         } else if (step === 2) {
+          game.ammoQueue = [];
+          game.hand = [
+            { isJoker: false, color: 'blue', num: 4 },
+            { isJoker: false, color: 'amber', num: 1 }
+          ];
+          renderHand();
+          txt.textContent = '2/5 · 패가 꼬였을 땐 위 타일을 탭하거나 [🗑️ 타일 버리기]를 누르세요!';
+        } else if (step === 3) {
           game.ammoQueue = [];
           game.player.x = 4.0;
           game.player.y = 5.5;
-          game.tiles.push({ x: 3.5, y: 4.5, color: 'red', num: 1, bob: 0, life: 99 });
-          game.tiles.push({ x: 4.5, y: 4.5, color: 'red', num: 2, bob: 1, life: 99 });
-          game.tiles.push({ x: 5.5, y: 4.5, color: 'red', num: 3, bob: 2, life: 99 });
-          txt.textContent = '2/3 · 같은 색 1·2·3 타일을 밟아 장판을 장전해 보세요!';
-        } else if (step === 3) {
+          game.tiles.push({ x: 3.5, y: 4.5, isJoker: false, color: 'red', num: 1, bob: 0, life: 99 });
+          game.tiles.push({ x: 4.5, y: 4.5, isJoker: false, color: 'red', num: 2, bob: 1, life: 99 });
+          game.tiles.push({ x: 5.5, y: 4.5, isJoker: true, num: 4, bob: 2, life: 99 });
+          txt.textContent = '3/5 · 1·2와 ★조커 타일을 밟아 장판을 장전해 보세요!';
+        } else if (step === 4) {
           game.player.x = 4.5;
           game.player.y = 4.5;
           const cells = [];
           for (let i = 0; i < GRID; i++) cells.push({ gx: i, gy: 4 });
-          game.hazards.push({ cells, timer: 1.5, active: 0.4, color: '#fb7185', tutDodge: true });
-          txt.textContent = '3/3 · 붉은 장판 밖으로 피하면 실전 시작!';
+          game.hazards.push({ cells, timer: 1.6, active: 0.4, color: '#fb7185', tutDodge: true });
+          txt.textContent = '4/5 · 붉은 예고 장판 밖으로 피해보세요!';
+        } else if (step === 5) {
+          game.player.x = 4.5;
+          game.player.y = 5.5;
+          game.player.facingX = 0;
+          game.player.facingY = -1;
+          game.ultCharge = 3;
+          game.enemies.push({ type: 'pawn', isBoss: false, isMinion: false, hp: 1, maxHp: 1, stun: 0, x: 3.5, y: 3.5, cd: 99, speed: 0 });
+          game.enemies.push({ type: 'pawn', isBoss: false, isMinion: false, hp: 1, maxHp: 1, stun: 0, x: 5.5, y: 3.5, cd: 99, speed: 0 });
+          txt.textContent = '5/5 · [🌟 필살기 발동!]을 눌러 적들을 한 번에 날려보세요!';
         }
         updateHUD();
       }
@@ -695,6 +937,9 @@
         game.over = false;
         game.score = 0;
         game.meldsCount = 0;
+        game.ultCharge = 0;
+        game.pawnKills = 0;
+        game.pawnPromoted = false;
         game.combo = 1;
         game.rosterIdx = 0;
         game.player = { x: 4.0, y: 5.5, radius: 0.30, facingX: 0, facingY: -1, atkCd: 0, invuln: 0 };
@@ -709,22 +954,28 @@
         sfx(440, 0.1, 'triangle', 0.07);
       }
 
-      function startGame() {
+      function startGame(nextLevel = 1, keepProgress = false) {
         game.tutorialStep = 0;
         document.getElementById('tutorial-banner').classList.add('hidden');
         game.running = true;
         game.over = false;
-        game.score = 0;
-        game.meldsCount = 0;
-        game.ammoQueue = [4]; // Start with 1 shot (range 4)
+        game.level = nextLevel;
+        if (!keepProgress) {
+          game.score = 0;
+          game.meldsCount = 0;
+          game.badges.clear();
+        }
+        game.ammoQueue = [{ range: 4, stun: false }];
+        game.ultCharge = 0;
+        game.pawnKills = 0;
+        game.pawnPromoted = false;
         game.combo = 1;
         game.comboTimer = 0;
         game.shake = 0;
         game.flash = 0;
-        game.badges.clear();
         game.rosterIdx = 0;
         game.player = { x: 4.0, y: 5.5, radius: 0.30, facingX: 0, facingY: -1, atkCd: 0, invuln: 1.0 };
-        game.enemyPool = buildEnemyPool();
+        game.enemyPool = buildEnemyPool(game.level);
         game.enemiesKilled = 0;
         game.hand = [];
         game.tiles = [];
@@ -771,7 +1022,7 @@
           }
         }
 
-        // Free 60fps Movement (WASD / Arrow / Joystick / Board Drag)
+        // Free 60fps Movement
         let mx = 0, my = 0;
         if (keys['ArrowUp'] || keys['KeyW']) my -= 1;
         if (keys['ArrowDown'] || keys['KeyS']) my += 1;
@@ -804,7 +1055,6 @@
         p.x = Math.max(0.32, Math.min(GRID - 0.32, p.x));
         p.y = Math.max(0.32, Math.min(GRID - 0.32, p.y));
 
-        // Tile spawns & pickup
         if (game.tutorialStep === 0) {
           game.tileTimer -= dt;
           if (game.tileTimer <= 0) {
@@ -816,38 +1066,38 @@
           const t = game.tiles[i];
           t.bob += dt * 4;
           t.life -= dt;
-          if (t.life <= 0) {
-            game.tiles.splice(i, 1);
-            continue;
-          }
+          if (t.life <= 0) { game.tiles.splice(i, 1); continue; }
           if (Math.hypot(t.x - p.x, t.y - p.y) < 0.52) {
             game.tiles.splice(i, 1);
             if (game.hand.length >= 6) game.hand.shift();
-            game.hand.push({ color: t.color, num: t.num });
-            sfx(520 + t.num * 60, 0.07, 'triangle', 0.06);
-            spawnParticles(t.x, t.y, COLORS.find(c => c.id === t.color).hex, 6);
+            game.hand.push(t.isJoker ? { isJoker: true, num: 4 } : { isJoker: false, color: t.color, num: t.num });
+            sfx(t.isJoker ? 820 : 520 + t.num * 60, 0.07, 'triangle', 0.06);
+            spawnParticles(t.x, t.y, t.isJoker ? '#c084fc' : COLORS.find(c => c.id === t.color).hex, 6);
             const found = findMeldInHand(game.hand);
             if (found) {
               const sum = found.indices.reduce((acc, idx) => acc + game.hand[idx].num, 0);
               const range = Math.min(7, Math.max(2, Math.ceil(sum / 1.5)));
               found.indices.sort((a, b) => b - a).forEach(idx => game.hand.splice(idx, 1));
-              triggerMeld(found.name, range);
+              triggerMeld(found.name, range, found.size >= 4);
             } else {
               renderHand();
             }
           }
         }
 
-        // Enemies from 16-piece pool
         if (game.tutorialStep === 0) {
           game.spawnTimer -= dt;
           if (game.spawnTimer <= 0) {
             spawnEnemyFromPool();
-            game.spawnTimer = 1.9;
+            game.spawnTimer = Math.max(1.0, 1.9 - (game.level - 1) * 0.2);
           }
         }
         for (let i = game.enemies.length - 1; i >= 0; i--) {
           const en = game.enemies[i];
+          if (en.stun > 0) {
+            en.stun = Math.max(0, en.stun - dt);
+            continue;
+          }
           const dx = p.x - en.x;
           const dy = p.y - en.y;
           const dist = Math.hypot(dx, dy) || 1;
@@ -859,11 +1109,10 @@
           en.cd -= dt;
           if (en.cd <= 0) {
             fireChessAttack(en);
-            en.cd = en.type === 'pawn' ? 1.85 : 2.4;
+            en.cd = en.type === 'pawn' ? 1.85 : en.isBoss ? 2.1 : 2.4;
           }
         }
 
-        // Enemy Hazards
         const pgx = Math.floor(p.x);
         const pgy = Math.floor(p.y);
         for (let i = game.hazards.length - 1; i >= 0; i--) {
@@ -884,32 +1133,25 @@
             if (hz.active <= 0) {
               const wasTut = hz.tutDodge;
               game.hazards.splice(i, 1);
-              if (wasTut && game.tutorialStep === 3) {
-                addFloatText(game.player.x, game.player.y - 0.4, '실전 출격!', '#34d399');
-                startGame();
+              if (wasTut && game.tutorialStep === 4) {
+                setupTutorialStep(5);
               }
             }
           }
         }
 
-        // Player Attack Blasts
         for (let i = game.playerBlasts.length - 1; i >= 0; i--) {
           game.playerBlasts[i].life -= dt;
           if (game.playerBlasts[i].life <= 0) game.playerBlasts.splice(i, 1);
         }
-
-        // Particles & float texts
         for (let i = game.particles.length - 1; i >= 0; i--) {
           const pt = game.particles[i];
-          pt.x += pt.vx * dt;
-          pt.y += pt.vy * dt;
-          pt.life -= dt;
+          pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
           if (pt.life <= 0) game.particles.splice(i, 1);
         }
         for (let i = game.floatTexts.length - 1; i >= 0; i--) {
           const ft = game.floatTexts[i];
-          ft.y -= dt * 0.85;
-          ft.life -= dt;
+          ft.y -= dt * 0.85; ft.life -= dt;
           if (ft.life <= 0) game.floatTexts.splice(i, 1);
         }
 
@@ -926,7 +1168,6 @@
           ctx.translate((Math.random() - 0.5) * game.shake, (Math.random() - 0.5) * game.shake);
         }
 
-        // Draw 8x8 Chessboard
         for (let r = 0; r < GRID; r++) {
           for (let c = 0; c < GRID; c++) {
             const dark = (r + c) % 2 === 1;
@@ -935,9 +1176,9 @@
           }
         }
 
-        // Subtle preview of player's current chess attack range
         if (game.running && !game.over) {
-          const atkCells = getPlayerAttackCells(game.ammoQueue[0] || 2);
+          const nextShot = game.ammoQueue[0];
+          const atkCells = getPlayerAttackCells(nextShot ? nextShot.range : 2);
           ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
           ctx.lineWidth = 1.5;
           ctx.setLineDash([4, 4]);
@@ -947,16 +1188,14 @@
           ctx.setLineDash([]);
         }
 
-        // Draw Player Chess Blast Effects
         game.playerBlasts.forEach(b => {
           const alpha = Math.max(0, b.life / b.maxLife);
           b.cells.forEach(c => {
-            ctx.fillStyle = `rgba(56, 189, 248, ${alpha * 0.65})`;
+            ctx.fillStyle = `rgba(${b.rgb || '56, 189, 248'}, ${alpha * 0.65})`;
             ctx.fillRect(c.gx * cell + 2, c.gy * cell + 2, cell - 4, cell - 4);
           });
         });
 
-        // Draw Enemy Hazards
         game.hazards.forEach(hz => {
           const isWarning = hz.timer > 0;
           const pulse = isWarning ? (0.18 + Math.sin(performance.now() * 0.02) * 0.1) : 0.72;
@@ -971,60 +1210,84 @@
           });
         });
 
-        // Draw Rummikub Tiles
         game.tiles.forEach(t => {
-          const col = COLORS.find(c => c.id === t.color);
           const cx = t.x * cell;
           const cy = t.y * cell + Math.sin(t.bob) * 2.5;
           const tw = cell * 0.54;
           const th = cell * 0.66;
 
-          ctx.fillStyle = col.bg;
-          ctx.strokeStyle = col.hex;
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.roundRect(cx - tw / 2, cy - th / 2, tw, th, 6);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = col.hex;
-          ctx.font = `900 ${Math.round(cell * 0.36)}px Inter, sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(t.num, cx, cy + 1);
+          if (t.isJoker) {
+            ctx.fillStyle = '#3b0764';
+            ctx.strokeStyle = '#c084fc';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(cx - tw / 2, cy - th / 2, tw, th, 6);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#e9d5ff';
+            ctx.font = `900 ${Math.round(cell * 0.38)}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('★', cx, cy + 1);
+          } else {
+            const col = COLORS.find(c => c.id === t.color);
+            ctx.fillStyle = col.bg;
+            ctx.strokeStyle = col.hex;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(cx - tw / 2, cy - th / 2, tw, th, 6);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = col.hex;
+            ctx.font = `900 ${Math.round(cell * 0.36)}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(t.num, cx, cy + 1);
+          }
         });
 
-        // Draw Enemies
         const icons = { pawn: '♟', rook: '♜', bishop: '♝', knight: '♞', queen: '♛', king: '♚' };
         game.enemies.forEach(en => {
           const cx = en.x * cell;
           const cy = en.y * cell;
-          ctx.fillStyle = en.type === 'king' || en.type === 'queen' ? '#9f1239' : '#3f3f46';
+          const r = en.isBoss ? cell * 0.42 : cell * 0.34;
+          ctx.fillStyle = en.isBoss ? '#9f1239' : en.type === 'queen' ? '#86198f' : '#3f3f46';
           ctx.beginPath();
-          ctx.arc(cx, cy, cell * 0.34, 0, Math.PI * 2);
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
           ctx.fill();
-          ctx.strokeStyle = '#fda4af';
-          ctx.lineWidth = 2;
+          ctx.strokeStyle = en.stun > 0 ? '#fde047' : en.isBoss ? '#fbbf24' : '#fda4af';
+          ctx.lineWidth = en.isBoss ? 3 : 2;
           ctx.stroke();
 
           ctx.fillStyle = '#ffffff';
-          ctx.font = `${Math.round(cell * 0.44)}px serif`;
+          ctx.font = `${Math.round(cell * (en.isBoss ? 0.50 : 0.42))}px serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(icons[en.type], cx, cy + 2);
+
+          if (en.stun > 0) {
+            ctx.font = `${Math.round(cell * 0.28)}px sans-serif`;
+            ctx.fillText('💫', cx, cy - r - 6);
+          }
+          if (en.isBoss) {
+            const bw = cell * 0.72;
+            ctx.fillStyle = '#18181b';
+            ctx.fillRect(cx - bw / 2, cy - r - 10, bw, 5);
+            ctx.fillStyle = '#fb7185';
+            ctx.fillRect(cx - bw / 2, cy - r - 10, bw * (en.hp / en.maxHp), 5);
+          }
         });
 
-        // Draw Player Piece
         const p = game.player;
         const px = p.x * cell;
         const py = p.y * cell;
         const curPiece = MY_ROSTER[game.rosterIdx];
         if (p.invuln <= 0 || Math.floor(performance.now() / 70) % 2 === 0) {
-          ctx.fillStyle = '#0284c7';
+          ctx.fillStyle = (game.rosterIdx === 0 && game.pawnPromoted) ? '#7c3aed' : '#0284c7';
           ctx.beginPath();
           ctx.arc(px, py, cell * p.radius, 0, Math.PI * 2);
           ctx.fill();
-          ctx.strokeStyle = '#ffffff';
+          ctx.strokeStyle = (game.rosterIdx === 0 && game.pawnPromoted) ? '#fde047' : '#ffffff';
           ctx.lineWidth = 3;
           ctx.stroke();
 
@@ -1035,7 +1298,6 @@
           ctx.fillText(curPiece.icon, px, py + 2);
         }
 
-        // Particles
         game.particles.forEach(pt => {
           ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
           ctx.fillStyle = pt.color;
@@ -1043,11 +1305,10 @@
         });
         ctx.globalAlpha = 1;
 
-        // Float Texts
         game.floatTexts.forEach(ft => {
           ctx.globalAlpha = Math.max(0, ft.life);
           ctx.fillStyle = ft.color;
-          ctx.font = `900 ${Math.round(cell * 0.3)}px Noto Sans KR, sans-serif`;
+          ctx.font = `900 ${Math.round(cell * 0.28)}px Noto Sans KR, sans-serif`;
           ctx.textAlign = 'center';
           ctx.fillText(ft.text, ft.x * cell, ft.y * cell);
         });
@@ -1080,16 +1341,11 @@
       // ---------- Input Bindings ----------
       window.addEventListener('keydown', e => {
         keys[e.code] = true;
-        if (e.code === 'Space') {
-          e.preventDefault();
-          triggerChessAttack();
-        } else if (e.code === 'KeyQ' || e.code === 'KeyE') {
-          discardFrontTile();
-        }
+        if (e.code === 'Space') { e.preventDefault(); triggerChessAttack(); }
+        else if (e.code === 'KeyQ' || e.code === 'KeyE') discardFrontTile();
+        else if (e.code === 'KeyR') triggerUltimate();
       });
-      window.addEventListener('keyup', e => {
-        keys[e.code] = false;
-      });
+      window.addEventListener('keyup', e => { keys[e.code] = false; });
 
       function updatePointer(clientX, clientY) {
         const rect = canvas.getBoundingClientRect();
@@ -1103,15 +1359,9 @@
         pointerActive = true;
         updatePointer(e.clientX, e.clientY);
       });
-      window.addEventListener('pointermove', e => {
-        if (pointerActive) updatePointer(e.clientX, e.clientY);
-      });
-      window.addEventListener('pointerup', () => {
-        pointerActive = false;
-        pointerTarget = null;
-      });
+      window.addEventListener('pointermove', e => { if (pointerActive) updatePointer(e.clientX, e.clientY); });
+      window.addEventListener('pointerup', () => { pointerActive = false; pointerTarget = null; });
 
-      // Virtual Joystick
       const joyZone = document.getElementById('joystick-zone');
       const joyKnob = document.getElementById('joystick-knob');
       const maxJoyR = 24;
@@ -1123,10 +1373,7 @@
         let dx = clientX - cx;
         let dy = clientY - cy;
         const dist = Math.hypot(dx, dy);
-        if (dist > maxJoyR) {
-          dx = (dx / dist) * maxJoyR;
-          dy = (dy / dist) * maxJoyR;
-        }
+        if (dist > maxJoyR) { dx = (dx / dist) * maxJoyR; dy = (dy / dist) * maxJoyR; }
         joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
         joyVec.x = dx / maxJoyR;
         joyVec.y = dy / maxJoyR;
@@ -1134,8 +1381,7 @@
 
       function resetJoystick() {
         joyActiveId = null;
-        joyVec.x = 0;
-        joyVec.y = 0;
+        joyVec.x = 0; joyVec.y = 0;
         joyKnob.style.transform = 'translate(0px, 0px)';
       }
 
@@ -1145,20 +1391,16 @@
         joyZone.setPointerCapture(e.pointerId);
         updateJoystick(e.clientX, e.clientY);
       });
-      joyZone.addEventListener('pointermove', e => {
-        if (e.pointerId === joyActiveId) updateJoystick(e.clientX, e.clientY);
-      });
-      joyZone.addEventListener('pointerup', e => {
-        if (e.pointerId === joyActiveId) resetJoystick();
-      });
-      joyZone.addEventListener('pointercancel', e => {
-        if (e.pointerId === joyActiveId) resetJoystick();
-      });
+      joyZone.addEventListener('pointermove', e => { if (e.pointerId === joyActiveId) updateJoystick(e.clientX, e.clientY); });
+      joyZone.addEventListener('pointerup', e => { if (e.pointerId === joyActiveId) resetJoystick(); });
+      joyZone.addEventListener('pointercancel', e => { if (e.pointerId === joyActiveId) resetJoystick(); });
 
       document.getElementById('btn-tutorial').addEventListener('click', startTutorial);
-      document.getElementById('btn-start').addEventListener('click', startGame);
-      document.getElementById('btn-restart').addEventListener('click', startGame);
+      document.getElementById('btn-start').addEventListener('click', () => startGame(1, false));
+      document.getElementById('btn-restart').addEventListener('click', () => startGame(1, false));
+      document.getElementById('btn-next-level').addEventListener('click', () => startGame(game.level + 1, true));
       document.getElementById('btn-attack').addEventListener('click', triggerChessAttack);
+      document.getElementById('btn-ult').addEventListener('click', triggerUltimate);
       document.getElementById('btn-discard').addEventListener('click', discardFrontTile);
 
       window.onload = () => {
